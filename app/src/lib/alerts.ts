@@ -1,0 +1,46 @@
+import type { Data, ISODate } from "../types";
+import { blockPct, currentBlock, latest, monthLoss, series, weekStats } from "./calc";
+import { addDays, daysBetween, monthOf, parse, toISO, weekDates, weekday } from "./dates";
+
+export interface Alert { id: string; tone: "info" | "warn" | "danger"; title: string; body?: string; to?: string; cta?: string }
+
+const prevMonth = (m: string) => { const d = parse(m + "-01"); d.setMonth(d.getMonth() - 1); return monthOf(toISO(d)); };
+
+export function alerts(d: Data, now: ISODate): Alert[] {
+  const out: Alert[] = []; const s = d.settings;
+  const started = now >= s.startDate;
+  const log = d.logs[now];
+
+  if (log?.dizzyOnFast) out.push({ id: "dizzy", tone: "danger", title: "Eat now.", body: "Never push through dizziness. Break the fast gently: khichdi, dal or curd." });
+
+  if (!started) {
+    out.push({ id: "prestart", tone: "info", title: `The plan starts in ${daysBetween(now, s.startDate)} day${daysBetween(now, s.startDate) === 1 ? "" : "s"}`, body: "Use the time for the first steps: blood tests, starting weight, waist and one photo.", to: "/health", cta: "First steps" });
+    return out;
+  }
+
+  const week = weekDates(now);
+  const weighedThisWeek = series(d.measurements, "weight").some((m) => week.includes(m.date));
+  if (weekday(now) === 0 && !weighedThisWeek) out.push({ id: "weigh", tone: "warn", title: "Weigh-in due", body: "Sunday is weigh-in day.", to: "/health", cta: "Add weight" });
+
+  const lastWaist = latest(d.measurements, "waist");
+  if (!lastWaist || daysBetween(lastWaist.date, now) >= 14) out.push({ id: "waist", tone: "info", title: "Waist measurement due", body: "Every 2 weeks, at belly-button level.", to: "/health", cta: "Add waist" });
+
+  if (parse(now).getDate() === 1 && !d.reviews.some((r) => r.kind === "monthly" && r.period === prevMonth(monthOf(now))))
+    out.push({ id: "monthly", tone: "info", title: "Monthly review due", to: "/review", cta: "Review" });
+
+  const loss = monthLoss(d.measurements, prevMonth(monthOf(now)));
+  if (loss !== null && loss < 1) out.push({ id: "slow", tone: "warn", title: "Lost under 1 kg last month", body: "Check sugar, snacks, portions, sleep and walking. Do NOT add fast days or crash diet." });
+
+  const b = currentBlock(now);
+  if (b && b.topicIds.length && blockPct(d, b) < 0.5 && daysBetween(now, b.end) <= 3)
+    out.push({ id: "learn", tone: "warn", title: `Behind on learning: ${b.label}`, body: `${b.focus} is under 50% with ${daysBetween(now, b.end)} day(s) left.`, to: "/learn", cta: "Open plan" });
+
+  const ws = weekStats(d, now); const total = ws.studyOwn + ws.studyNew;
+  if (now < "2027-04-01" && total >= 60 && ws.studyOwn / total < 0.6)
+    out.push({ id: "balance", tone: "info", title: "Rebalance study time", body: "Aim for about 70% on your own resume until April.", to: "/learn", cta: "See balance" });
+
+  if (addDays(now, 0) && d.checklist.filter((c) => c.group === "hr" && !c.done).length && now >= "2027-03-01")
+    out.push({ id: "hr", tone: "info", title: "HR answers still open", body: "Get the bond and settlement answers in writing before applying.", to: "/career", cta: "HR checklist" });
+
+  return out;
+}
