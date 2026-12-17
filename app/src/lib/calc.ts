@@ -1,5 +1,5 @@
 import { CATEGORIES, PLANS, RULES, TOPICS, WEEK_BLOCKS } from "../seed";
-import type { BudgetPlan, ConceptState, DailyLog, Data, ISODate, Measurement, MonthActual, Settings, TopicState, WeekBlock } from "../types";
+import type { Application, BudgetPlan, ConceptState, DailyLog, Data, ISODate, Measurement, MonthActual, Settings, TopicState, WeekBlock } from "../types";
 import { addDays, daysBetween, monthOf, weekDates, weekday } from "./dates";
 
 export const rs = (n: number): string => "Rs " + Math.round(n).toLocaleString("en-IN");
@@ -80,8 +80,17 @@ export const exitCover = (balance: number, p: BudgetPlan) => {
   return { cost, needed, covered: balance >= needed, shortBy: Math.max(0, needed - balance) };
 };
 
-export const offerMath = (offerCtcYearly: number, currentMonthly: number, bond: number) => {
-  const monthlyGain = offerCtcYearly / 12 - currentMonthly;
+/**
+ * What an offer pays per month, in the same terms as my current pay (which is take-home).
+ * Uses the offer's take-home when known; otherwise CTC / 12, which is gross (before PF, tax and
+ * variable pay) and so overstates the gain: `exact` is false then.
+ */
+export const offerMonthly = (a: Pick<Application, "ctcOffered" | "inHandOffered">): { amount: number; exact: boolean } | null =>
+  a.inHandOffered ? { amount: a.inHandOffered, exact: true } : a.ctcOffered ? { amount: a.ctcOffered / 12, exact: false } : null;
+
+/** Both monthly amounts must be take-home pay, or the gain and the bond payback come out wrong. */
+export const offerMath = (offerMonthlyInHand: number, currentMonthlyInHand: number, bond: number) => {
+  const monthlyGain = offerMonthlyInHand - currentMonthlyInHand;
   return { monthlyGain, yearlyGain: monthlyGain * 12, monthsToRecoverBond: monthlyGain > 0 ? bond / monthlyGain : Infinity };
 };
 

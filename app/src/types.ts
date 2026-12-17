@@ -58,6 +58,8 @@ export type AppStatus = "applied" | "screening" | "interview" | "offer" | "rejec
 export interface Application {
   id: string; company: string; role: string; appliedOn: ISODate; source?: string;
   status: AppStatus; ctcOffered?: number; coversBond?: boolean; notes?: string;
+  /** Monthly take-home from the offer letter's salary split. Preferred over CTC / 12 when set. */
+  inHandOffered?: number;
 }
 export type ConceptState = "not_started" | "learning" | "can_explain";
 export interface TopicSeed {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PLANS, seedData } from "../src/seed";
-import { activePlan, bmi, exitCover, exitMonthCost, expectedEf, lossBand, monthLoss, offerMath, paceFromDiff, planTotal, planWeek, plannedSavings, targetWeight, topicPct, blockPct, blockOverdue } from "../src/lib/calc";
+import { activePlan, bmi, exitCover, exitMonthCost, expectedEf, lossBand, monthLoss, offerMath, offerMonthly, paceFromDiff, planTotal, planWeek, plannedSavings, targetWeight, topicPct, blockPct, blockOverdue } from "../src/lib/calc";
 import { alerts } from "../src/lib/alerts";
 import { WEEK_BLOCKS } from "../src/seed";
 import { isoWeek, weekStart } from "../src/lib/dates";
@@ -34,7 +34,15 @@ describe("calc", () => {
     expect(exitMonthCost(PLANS[1])).toBe(32500);
     expect(exitCover(48750, PLANS[1]).covered).toBe(true); expect(exitCover(48000, PLANS[1]).covered).toBe(false);
   });
-  it("offer recovers the bond", () => expect(offerMath(900000, 49000, 50000).monthsToRecoverBond).toBeCloseTo(50000 / 26000, 5));
+  it("offer recovers the bond, take-home against take-home", () => {
+    expect(offerMath(63000, 49000, 50000).monthsToRecoverBond).toBeCloseTo(50000 / 14000, 5);
+    expect(offerMath(45000, 49000, 50000).monthsToRecoverBond).toBe(Infinity);
+  });
+  it("offer monthly prefers take-home and marks CTC / 12 as gross", () => {
+    expect(offerMonthly({ ctcOffered: 900000, inHandOffered: 63000 })).toEqual({ amount: 63000, exact: true });
+    expect(offerMonthly({ ctcOffered: 900000 })).toEqual({ amount: 75000, exact: false });
+    expect(offerMonthly({})).toBeNull();
+  });
   it("learning progress", () => {
     const data = d(); data.topics.successfactors = { concepts: { c1: "can_explain", c2: "learning" }, resources: {} };
     expect(topicPct(data, "successfactors")).toBe(0.25);

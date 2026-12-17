@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Confirm, Icon, Num, Page, Section, Stat, Tick } from "../components/ui";
-import { offerMath, rs } from "../lib/calc";
+import { offerMath, offerMonthly, rs } from "../lib/calc";
 import { daysBetween, fmt, today, uid } from "../lib/dates";
 import { CAREER_FACTS, MILESTONES, PLANS } from "../seed";
 import { useData, useUpdate } from "../store";
@@ -47,17 +47,24 @@ export default function Career() {
 
       <Apps />
 
-      <Section title="Offer comparison" hint={`Against my current ${rs(monthly)} a month. Does the raise recover the ${rs(s.bondAmount)} bond?`}>
-        {d.applications.filter((a) => a.ctcOffered).length === 0 ? <p className="sub">Add a yearly CTC to an application to compare it here.</p> : (
-          <div className="scroll"><table style={{ minWidth: 520 }}><thead><tr><th>Company</th><th className="r">CTC / year</th><th className="r">Extra / month</th><th className="r">Bond paid back in</th><th>Covers bond</th></tr></thead><tbody>
-            {d.applications.filter((a) => a.ctcOffered).map((a) => { const m = offerMath(a.ctcOffered!, monthly, s.bondAmount);
-              return <tr key={a.id}><td><b>{a.company}</b><br /><span className="sub">{a.role}</span></td><td className="r">{rs(a.ctcOffered!)}</td>
-                <td className="r" style={{ color: m.monthlyGain <= 0 ? "var(--danger-ink)" : undefined }}>{rs(m.monthlyGain)}</td>
-                <td className="r">{a.coversBond ? "Covered" : Number.isFinite(m.monthsToRecoverBond) ? `${m.monthsToRecoverBond.toFixed(1)} months` : "Never"}</td>
-                <td>{a.coversBond ? <span className="chip chip-teal">Yes</span> : <span className="chip">No</span>}</td></tr>; })}
-          </tbody></table></div>
-        )}
-        <p className="sub">CTC is gross; compare in-hand once the offer letter shows the split.</p>
+      <Section title="Offer comparison" hint={`Take-home against my current ${rs(monthly)} a month in hand. Does the raise recover the ${rs(s.bondAmount)} bond?`}>
+        {(() => {
+          const offers = d.applications.flatMap((a) => { const o = offerMonthly(a); return o ? [{ a, o, m: offerMath(o.amount, monthly, s.bondAmount) }] : []; });
+          if (!offers.length) return <p className="sub">Add a yearly CTC or a monthly take-home to an application to compare it here.</p>;
+          return (<>
+            <div className="scroll"><table style={{ minWidth: 600 }}><thead><tr><th>Company</th><th className="r">CTC / year</th><th className="r">Take-home / month</th><th className="r">Extra / month</th><th className="r">Bond paid back in</th><th>Covers bond</th></tr></thead><tbody>
+              {offers.map(({ a, o, m }) => {
+                const est = o.exact ? "" : " (or less)"; // CTC / 12 is gross, so the real figure is lower
+                return <tr key={a.id}><td><b>{a.company}</b><br /><span className="sub">{a.role}</span></td>
+                  <td className="r">{a.ctcOffered ? rs(a.ctcOffered) : "—"}</td>
+                  <td className="r">{rs(o.amount)}{!o.exact && <><br /><span className="chip chip-warm" title="No take-home entered yet: this is CTC ÷ 12, which is before PF, tax and variable pay">CTC ÷ 12, gross</span></>}</td>
+                  <td className="r" style={{ color: m.monthlyGain <= 0 ? "var(--danger-ink)" : undefined }}>{o.exact ? "" : "up to "}{rs(m.monthlyGain)}</td>
+                  <td className="r">{a.coversBond ? "Covered" : Number.isFinite(m.monthsToRecoverBond) ? `${m.monthsToRecoverBond.toFixed(1)} months${est}` : "Never"}</td>
+                  <td>{a.coversBond ? <span className="chip chip-teal">Yes</span> : <span className="chip">No</span>}</td></tr>; })}
+            </tbody></table></div>
+            {offers.some((x) => !x.o.exact) && <p className="sub">Rows marked "CTC ÷ 12, gross" overstate the gain: take-home is lower after PF, professional tax, income tax and variable pay. Enter the take-home from the offer letter's salary split for a true figure.</p>}
+          </>);
+        })()}
       </Section>
 
       <Section title="Facts"><ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>{CAREER_FACTS.map((x) => <li key={x}>{x}</li>)}</ul></Section>
@@ -121,6 +128,7 @@ function Apps() {
               <div className="stack" style={{ marginTop: 10 }}>
                 <div className="row" style={{ alignItems: "flex-end" }}>
                   <label className="field" style={{ width: 170 }}><span>CTC offered / year</span><Num value={a.ctcOffered} step={10000} onChange={(v) => edit(a.id, (y) => { y.ctcOffered = v; })} placeholder="900000" /></label>
+                  <label className="field" style={{ width: 190 }}><span>Take-home / month</span><Num value={a.inHandOffered} step={1000} onChange={(v) => edit(a.id, (y) => { y.inHandOffered = v; })} placeholder="From the salary split" /></label>
                   <div style={{ flex: "1 1 200px" }}><Tick on={!!a.coversBond} onChange={(v) => edit(a.id, (y) => { y.coversBond = v; })}>Covers the bond</Tick></div>
                 </div>
                 <textarea className="input" value={a.notes ?? ""} onChange={(e) => edit(a.id, (y) => { y.notes = e.target.value; })} placeholder="Notes: contacts, rounds, questions asked" aria-label="Notes" />
