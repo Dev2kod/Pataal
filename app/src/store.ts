@@ -43,7 +43,10 @@ export const useStore = create<Store>()(
         const p = persisted as { data?: Partial<Data> } | undefined;
         const seed = seedData();
         if (!p?.data) return current;
-        const data = { ...seed, ...p.data, settings: { ...seed.settings, ...p.data.settings } } as Data;
+        const { zoom: _oldZoom, ...saved } = p.data as Partial<Data> & { zoom?: unknown };
+        const data = { ...seed, ...saved, settings: { ...seed.settings, ...saved.settings } } as Data;
+        // the old "depth" look (colours changing per page) became "match the device"
+        if (!["system", "light", "dark"].includes(data.settings.theme)) data.settings.theme = "system";
         // keep new seed checklist items that older saves do not have
         for (const c of seed.checklist) if (!data.checklist.some((x) => x.id === c.id)) data.checklist.push(c);
         return { ...current, data };

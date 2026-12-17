@@ -6,7 +6,7 @@ import { useData } from "../store";
 export default function Routine() {
   const d = useData(); const week = [1, 2, 3, 4, 5, 6, 0].map((w) => d.schedule.find((x) => x.weekday === w)!);
   return (
-    <Page title="Weekly routine" kicker="Reference" back="/health">
+    <Page title="Weekly routine" kicker="The week, the workout and the food rules, in one place." back="/health" backLabel="Health">
       <Section title="The week">
         <div className="scroll"><table><thead><tr><th>Day</th><th>Eating</th><th>Activity</th></tr></thead><tbody>
           {week.map((x) => <tr key={x.weekday}><td><b>{DAY_NAMES[x.weekday]}</b></td><td><span className={`chip ${x.dayType === "fast" ? "chip-fast" : "chip-teal"}`}>{x.dayType === "fast" ? "Fast" : "Eat normally"}</span></td><td>{x.activity}</td></tr>)}

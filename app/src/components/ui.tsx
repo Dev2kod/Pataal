@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import { clamp } from "../lib/calc";
 
-type IconName = "sun" | "pen" | "heart" | "coin" | "book" | "more" | "flag" | "quiz" | "review" | "gear" | "check" | "down" | "plus" | "trash" | "ext" | "back" | "dot" | "half" | "list" | "alert";
+type IconName = "sun" | "pen" | "heart" | "coin" | "book" | "more" | "flag" | "quiz" | "review" | "gear" | "check" | "down" | "plus" | "trash" | "ext" | "back" | "dot" | "half" | "list" | "alert" | "walk" | "dumbbell" | "moon" | "arrow" | "plate" | "pen2";
 const P: Record<IconName, ReactNode> = {
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
   pen: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>,
@@ -25,26 +25,37 @@ const P: Record<IconName, ReactNode> = {
   half: <><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" /></>,
   list: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
   alert: <><path d="M12 3 2 20h20Z" /><path d="M12 10v4M12 17h.01" /></>,
+  walk: <><circle cx="13" cy="4" r="2" /><path d="M10 21l2-6 3 3v3M8 12l2-4 4 1 2 4 3 1M10 8l-2 6" /></>,
+  dumbbell: <><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11" /></>,
+  moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  plate: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /></>,
+  pen2: <><path d="M4 20h4L19 9l-4-4L4 16Z" /><path d="M13.5 6.5l4 4" /></>,
 };
 export const Icon = ({ name, size = 20 }: { name: IconName; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[name]}</svg>
 );
 
+/** A check mark that draws itself when its parent becomes aria-pressed="true". */
+export const Check = ({ size = 16 }: { size?: number }) => (
+  <svg className="chk" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} /></svg>
+);
+
 export const Tick = ({ on, onChange, children }: { on: boolean; onChange: (v: boolean) => void; children: ReactNode }) => (
   <button type="button" className="tick" aria-pressed={on} onClick={() => onChange(!on)}>
-    <span className="box"><Icon name="check" size={16} /></span>
+    <span className="box"><Check size={16} /></span>
     <span className="txt">{children}</span>
   </button>
 );
 
-export const Ring = ({ value, size = 120, stroke = 12, children, tone = "accent" }: { value: number; size?: number; stroke?: number; children?: ReactNode; tone?: "accent" | "warm" }) => {
+export const Ring = ({ value, size = 120, stroke = 12, children, tone = "accent", className = "" }: { value: number; size?: number; stroke?: number; children?: ReactNode; tone?: "accent" | "warm"; className?: string }) => {
   const r = (size - stroke) / 2; const c = 2 * Math.PI * r;
   return (
-    <div style={{ position: "relative", width: size, height: size, flex: "none" }}>
+    <div className={className} style={{ position: "relative", width: size, height: size, flex: "none" }}>
       <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface-muted)" strokeWidth={stroke} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`var(--${tone})`} strokeWidth={stroke} strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - clamp(value))} style={{ transition: "stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)" }} />
+        <circle className="ring-bg" cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface-muted)" strokeWidth={stroke} />
+        <circle className="ring-fg" cx={size / 2} cy={size / 2} r={r} fill="none" stroke={`var(--${tone})`} strokeWidth={stroke} strokeLinecap="round"
+          strokeDasharray={c} style={{ strokeDashoffset: c * (1 - clamp(value)), ["--c" as string]: c }} />
       </svg>
       <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center" }}>{children}</div>
     </div>
@@ -57,13 +68,14 @@ export const Bar = ({ value, tone = "", label }: { value: number; tone?: "" | "w
   </div>
 );
 
-export const Page = ({ title, kicker, children, back, action }: { title: string; kicker?: string; children: ReactNode; back?: string; action?: ReactNode }) => (
-  <div className="stack dive">
-    <header className="between" style={{ alignItems: "flex-end" }}>
+/** Every page: an optional way back, the title, one plain sentence saying what the page is for, then its blocks. */
+export const Page = ({ title, kicker, children, back, backLabel = "Back", action }: { title: string; kicker?: string; children: ReactNode; back?: string; backLabel?: string; action?: ReactNode }) => (
+  <div className="page">
+    <header className="page-head">
       <div>
-        {back && <Link to={back} className="row sub" style={{ textDecoration: "none", marginBottom: 6, gap: 4 }}><Icon name="back" size={16} />Back</Link>}
-        {kicker && <p className="label">{kicker}</p>}
+        {back && <Link to={back} className="back"><Icon name="back" size={16} />{backLabel}</Link>}
         <h1>{title}</h1>
+        {kicker && <p className="page-sub">{kicker}</p>}
       </div>
       {action}
     </header>
@@ -100,7 +112,7 @@ export function SavedChip() {
   const savedAt = useStore((s) => s.savedAt);
   const [show, setShow] = useState(false);
   useEffect(() => { if (!savedAt) return; setShow(true); const t = setTimeout(() => setShow(false), 1400); return () => clearTimeout(t); }, [savedAt]);
-  return show ? <div className="saved" role="status"><span className="chip chip-teal pop"><Icon name="check" size={14} />Saved</span></div> : null;
+  return <div className="saved" role="status" aria-live="polite">{show && <span key={savedAt} className="chip chip-teal"><Icon name="check" size={14} />Saved</span>}</div>;
 }
 
 export function Confirm({ label, confirmLabel = "Yes, do it", onConfirm, className = "btn btn-sm" }: { label: ReactNode; confirmLabel?: string; onConfirm: () => void; className?: string }) {

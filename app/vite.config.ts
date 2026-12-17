@@ -11,11 +11,11 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg"],
       manifest: {
-        name: "Pataal — 2027, sky to the deepest detail",
+        name: "Pataal — my 2027 plan",
         short_name: "Pataal",
         description: "Personal 2027 tracker: health, money and career, from the year view down to today.",
-        theme_color: "#141413",
-        background_color: "#141413",
+        theme_color: "#F6F3EC",
+        background_color: "#F6F3EC",
         display: "standalone",
         start_url: "/",
         icons: [

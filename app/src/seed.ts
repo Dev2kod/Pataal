@@ -410,7 +410,7 @@ export function seedData(): Data {
       firstGoalKg: [70, 72], longTermKg: [62, 68], waistTargetCm: 90,
       salarySwitchDate: "2027-02-01", targetJoinDate: "2027-08-01",
       efMilestone: { date: "2027-07-31", amount: 68000 }, efTarget: [90000, 95000],
-      bondAmount: 50000, theme: "depth",
+      bondAmount: 50000, theme: "system",
     },
     schedule: SCHEDULE.map((d) => ({ ...d })),
     logs: {}, measurements: [], photos: [],
@@ -422,6 +422,6 @@ export function seedData(): Data {
     ],
     monthActuals: {}, fundEntries: [], milestoneStatus: {},
     checklist: CHECKLIST.map((c) => ({ ...c })),
-    applications: [], topics: {}, quizAttempts: [], reviews: [], zoom: "aakash",
+    applications: [], topics: {}, quizAttempts: [], reviews: [],
   };
 }

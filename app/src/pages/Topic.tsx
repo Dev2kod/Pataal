@@ -26,7 +26,7 @@ export default function Topic() {
   const hasQuiz = QUIZ.some((q) => q.topicId === t.id);
 
   return (
-    <Page title={t.title} kicker={t.part === "A" ? "Part A · own my resume" : t.part === "B" ? "Part B · new skills" : "Fundamentals"} back="/learn"
+    <Page title={t.title} kicker={t.part === "A" ? "Part A · own my resume" : t.part === "B" ? "Part B · new skills" : "Fundamentals"} back="/learn" backLabel="Learning"
       action={hasQuiz ? <Link to={`/quiz?topic=${t.id}`} className="btn btn-primary">Take the quiz</Link> : undefined}>
       <section className="card card-career stack">
         {t.summary && <p style={{ fontSize: 17 }}>{t.summary}</p>}

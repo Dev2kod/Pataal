@@ -20,7 +20,7 @@ export default function Settings() {
   const date = (label: string, v: string, fn: (v: string) => void) => <label className="field"><span>{label}</span><input className="input" type="date" value={v} onChange={(e) => e.target.value && fn(e.target.value)} /></label>;
 
   return (
-    <Page title="Settings" kicker="Targets, schedule and backups">
+    <Page title="Settings" kicker="Your starting numbers, targets, weekly schedule, look and backups.">
       <div className="grid-2">
         <Section title="Start values">
           {date("Plan start date", s.startDate, (v) => set((x) => { x.startDate = v; }))}
@@ -49,9 +49,9 @@ export default function Settings() {
           <p className="sub">Never more than two fast days. No strength training on fast days.</p>
         </Section>
       </div>
-      <Section title="Look">
+      <Section title="Look" hint="Light or dark for the whole app.">
         <div className="seg" role="group" aria-label="Look">
-          {(["depth", "light", "dark"] as const).map((t) => <button key={t} type="button" aria-pressed={s.theme === t} onClick={() => set((x) => { x.theme = t; })}>{t === "depth" ? "Change with depth" : t === "light" ? "Always light" : "Always dark"}</button>)}
+          {(["system", "light", "dark"] as const).map((t) => <button key={t} type="button" aria-pressed={s.theme === t} onClick={() => set((x) => { x.theme = t; })}>{t === "system" ? "Match my device" : t === "light" ? "Light" : "Dark"}</button>)}
         </div>
       </Section>
       <Section title="Your data" hint="Everything lives only in this browser. Export a backup now and then, and import it on another device.">

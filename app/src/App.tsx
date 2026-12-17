@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Icon, SavedChip } from "./components/ui";
 import { APP_NAME } from "./seed";
 import { useData, useStore } from "./store";
-import type { Depth } from "./types";
-import Dashboard from "./pages/Dashboard";
+import Today from "./pages/Dashboard";
 import Log from "./pages/Log";
 import Health from "./pages/Health";
 import Routine from "./pages/Routine";
@@ -16,31 +15,34 @@ import Quiz from "./pages/Quiz";
 import Review from "./pages/Review";
 import Settings from "./pages/Settings";
 
+/** The four places used most. Everything else sits under "More". */
 const MAIN = [
   { to: "/", label: "Today", icon: "sun" },
-  { to: "/log", label: "Log", icon: "pen" },
   { to: "/health", label: "Health", icon: "heart" },
   { to: "/money", label: "Money", icon: "coin" },
   { to: "/learn", label: "Learn", icon: "book" },
 ] as const;
 const MORE = [
-  { to: "/career", label: "Career", icon: "flag" },
-  { to: "/quiz", label: "Quiz", icon: "quiz" },
-  { to: "/review", label: "Review", icon: "review" },
-  { to: "/health/routine", label: "Routine", icon: "list" },
-  { to: "/settings", label: "Settings", icon: "gear" },
+  { to: "/career", label: "Career", icon: "flag", hint: "Timeline, HR answers, applications" },
+  { to: "/review", label: "Review", icon: "review", hint: "Sunday and month-start check-ins" },
+  { to: "/quiz", label: "Quiz", icon: "quiz", hint: "Test what you can explain" },
+  { to: "/log", label: "Day log", icon: "pen", hint: "Fill in any past day" },
+  { to: "/health/routine", label: "Routine", icon: "list", hint: "Week, workout and food rules" },
+  { to: "/settings", label: "Settings", icon: "gear", hint: "Targets, look, backups, log out" },
 ] as const;
 
-export const DEPTHS: Record<Depth, { hi: string; name: string; scope: string; metres: string }> = {
-  aakash: { hi: "आकाश", name: "Aakash", scope: "The whole year", metres: "0 m" },
-  zameen: { hi: "ज़मीन", name: "Zameen", scope: "This week and month", metres: "−300 m" },
-  pataal: { hi: "पाताल", name: "Pataal", scope: "Today, in full detail", metres: "−11,000 m" },
-};
-
-function routeDepth(path: string, zoom: Depth): Depth {
-  if (path === "/") return zoom;
-  if (path === "/log" || path === "/quiz" || path.startsWith("/learn/")) return "pataal";
-  return "zameen";
+/** Applies light or dark to the whole app, following the device when set to "Match my device". */
+function useTheme(theme: "system" | "light" | "dark") {
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const dark = theme === "dark" || (theme === "system" && mq.matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121211" : "#F6F3EC");
+    };
+    apply(); mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [theme]);
 }
 
 export default function App() {
@@ -54,31 +56,28 @@ export default function App() {
   const data = useData();
   const { pathname } = useLocation();
   const [more, setMore] = useState(false);
-  const natural = routeDepth(pathname, data.zoom);
-  const depth: Depth = data.settings.theme === "light" ? "aakash" : data.settings.theme === "dark" ? "pataal" : natural;
+  useTheme(data.settings.theme);
 
-  useEffect(() => { document.documentElement.dataset.depth = depth; }, [depth]);
   useEffect(() => { setMore(false); window.scrollTo(0, 0); }, [pathname]);
+  const inMore = MORE.some((n) => pathname === n.to || pathname.startsWith(n.to + "/"));
 
   if (!hydrated) return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center" }}><p className="num big-num">{APP_NAME}</p></div>;
 
   return (
     <>
-      <div className="strata" />
       <nav className="rail" aria-label="Main">
-        <Link to="/" className="brand" style={{ marginBottom: 10 }} aria-label={APP_NAME}><span style={{ fontSize: 26 }}>पा</span></Link>
-        {[...MAIN, ...MORE].map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.to === "/" || n.to === "/health"}><Icon name={n.icon} />{n.label}</NavLink>
-        ))}
+        <Link to="/" className="mark" aria-label={`${APP_NAME}, today`}>पा</Link>
+        {MAIN.map((n) => <NavLink key={n.to} to={n.to} end={n.to === "/" || n.to === "/health"}><Icon name={n.icon} />{n.label}</NavLink>)}
+        <span className="sep" aria-hidden="true" />
+        {MORE.map((n) => <NavLink key={n.to} to={n.to}><Icon name={n.icon} />{n.label}</NavLink>)}
       </nav>
       <div className="shell">
         <div className="topbar">
           <Link to="/" className="brand"><b>{APP_NAME}</b><span>पाताल</span></Link>
-          <span className="gauge" title="How deep you are: year, week or today"><i />{DEPTHS[natural].name} · {DEPTHS[natural].metres}</span>
         </div>
         <main>
           <Routes>
-            <Route path="/" element={<Dashboard />} />
+            <Route path="/" element={<Today />} />
             <Route path="/log" element={<Log />} />
             <Route path="/health" element={<Health />} />
             <Route path="/health/routine" element={<Routine />} />
@@ -89,23 +88,39 @@ export default function App() {
             <Route path="/quiz" element={<Quiz />} />
             <Route path="/review" element={<Review />} />
             <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<Dashboard />} />
+            <Route path="*" element={<Today />} />
           </Routes>
         </main>
       </div>
       <nav className="tabbar" aria-label="Main">
         {MAIN.map((n) => <NavLink key={n.to} to={n.to} end={n.to === "/" || n.to === "/health"}><Icon name={n.icon} />{n.label}</NavLink>)}
-        <button type="button" onClick={() => setMore(true)} aria-haspopup="dialog"><Icon name="more" />More</button>
+        <button type="button" className={inMore ? "active" : ""} onClick={() => setMore(true)} aria-haspopup="dialog" aria-expanded={more}><Icon name="more" />More</button>
       </nav>
-      {more && (
-        <div className="sheet" role="dialog" aria-label="More pages" onClick={() => setMore(false)}>
-          <div onClick={(e) => e.stopPropagation()}>
-            {MORE.map((n) => <Link key={n.to} to={n.to}><Icon name={n.icon} />{n.label}</Link>)}
-            <button type="button" className="btn" onClick={() => setMore(false)}>Close</button>
-          </div>
-        </div>
-      )}
+      {more && <MoreSheet onClose={() => setMore(false)} pathname={pathname} />}
       <SavedChip />
     </>
+  );
+}
+
+function MoreSheet({ onClose, pathname }: { onClose: () => void; pathname: string }) {
+  const first = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    first.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="sheet" role="dialog" aria-modal="true" aria-label="More pages" onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()}>
+        <span className="grab" aria-hidden="true" />
+        {MORE.map((n, i) => (
+          <Link key={n.to} ref={i === 0 ? first : undefined} to={n.to} className={pathname === n.to ? "active" : ""}>
+            <Icon name={n.icon} /><span>{n.label}<small>{n.hint}</small></span>
+          </Link>
+        ))}
+        <button type="button" className="btn" style={{ marginTop: 8 }} onClick={onClose}>Close</button>
+      </div>
+    </div>
   );
 }

@@ -1,5 +1,4 @@
 export type ISODate = string;
-export type Depth = "aakash" | "zameen" | "pataal";
 export type DayType = "normal" | "fast";
 
 export interface Settings {
@@ -16,7 +15,7 @@ export interface Settings {
   efMilestone: { date: ISODate; amount: number };
   efTarget: [number, number];
   bondAmount: number;
-  theme: "depth" | "light" | "dark";
+  theme: "system" | "light" | "dark";
 }
 
 export interface ScheduleDay { weekday: number; dayType: DayType; strength: boolean; activity: string }
@@ -96,5 +95,4 @@ export interface Data {
   topics: Record<string, TopicState>;
   quizAttempts: QuizAttempt[];
   reviews: Review[];
-  zoom: Depth;
 }

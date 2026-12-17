@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { Num, Page, Ring, Tick } from "../components/ui";
+import { Icon, Num, Page, Ring, Tick } from "../components/ui";
 import { rulesDone, scheduleFor } from "../lib/calc";
 import { DAY_NAMES, addDays, fmt, today } from "../lib/dates";
 import { BREAKFASTS, RULES } from "../seed";
@@ -17,15 +17,16 @@ export default function Log() {
   const done = rulesDone(d.logs[date]);
 
   return (
-    <Page title={date === now ? "Today's log" : fmt(date, { weekday: "long", day: "numeric", month: "short" })} kicker="Saves as you tap"
-      action={<Ring value={done / RULES.length} size={64} stroke={7}><span className="num" style={{ fontSize: 16 }}>{done}/{RULES.length}</span></Ring>}>
-      <div className="card row" style={{ padding: 12, justifyContent: "space-between" }}>
-        <button type="button" className="btn btn-sm" onClick={() => go(addDays(date, -1))} aria-label="Previous day">← Earlier</button>
-        <label className="row" style={{ gap: 8 }}>
-          <span className="sub">{DAY_NAMES[sch.weekday]}</span>
-          <input className="input" style={{ width: "auto" }} type="date" value={date} max={now} onChange={(e) => e.target.value && go(e.target.value)} aria-label="Pick a date" />
+    <Page title={date === now ? "Today, in full" : fmt(date, { weekday: "long", day: "numeric", month: "short" })} back="/" backLabel="Today"
+      kicker={date === now ? "Everything for today, including water, sleep and study. It saves as you tap." : "Filling in a past day. It saves as you tap."}
+>
+      <div className="card" style={{ padding: 10, display: "grid", gridTemplateColumns: "auto minmax(0, 1fr) auto", gap: 8, alignItems: "center" }}>
+        <button type="button" className="btn" style={{ padding: 0, width: 44 }} onClick={() => go(addDays(date, -1))} aria-label="Day before" title="Day before"><Icon name="back" size={18} /></button>
+        <label style={{ display: "grid", gap: 2, justifyItems: "center", textAlign: "center" }}>
+          <span className="label">{date === now ? "Today" : DAY_NAMES[sch.weekday]} · tap to pick a date</span>
+          <input className="input" style={{ width: "auto", textAlign: "center", minHeight: 40 }} type="date" value={date} max={now} onChange={(e) => e.target.value && go(e.target.value)} aria-label="Pick a date" />
         </label>
-        <button type="button" className="btn btn-sm" disabled={date >= now} style={{ opacity: date >= now ? 0.4 : 1 }} onClick={() => go(addDays(date, 1))} aria-label="Next day">Later →</button>
+        <button type="button" className="btn" style={{ padding: 0, width: 44 }} disabled={date >= now} onClick={() => go(addDays(date, 1))} aria-label="Day after" title="Day after"><Icon name="arrow" size={18} /></button>
       </div>
 
       <section className="card card-health stack">
@@ -57,7 +58,7 @@ export default function Log() {
       </section>
 
       <section className="card stack" style={{ gap: 4 }}>
-        <div className="between" style={{ marginBottom: 8 }}><h2>Daily rules</h2>
+        <div className="between" style={{ marginBottom: 8 }}><div className="row" style={{ gap: 12 }}><Ring value={done / RULES.length} size={44} stroke={5}><span className="num" style={{ fontSize: 12 }}>{done}/{RULES.length}</span></Ring><h2>Daily rules</h2></div>
           <button type="button" className="btn btn-sm" onClick={() => set((l) => { const all = RULES.every((r) => l.rules[r.id]); for (const r of RULES) l.rules[r.id] = !all; })}>{done === RULES.length ? "Clear all" : "Tick all"}</button>
         </div>
         {RULES.map((r) => <Tick key={r.id} on={!!log.rules?.[r.id]} onChange={(v) => set((l) => { l.rules[r.id] = v; })}>{r.text}</Tick>)}
