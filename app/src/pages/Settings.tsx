@@ -63,6 +63,10 @@ export default function Settings() {
         </div>
         {msg && <p role="status" className="chip chip-teal" style={{ justifySelf: "start" }}>{msg}</p>}
       </Section>
+      <Section title="Account" hint="Logging out keeps your data in this browser; you need the password to open the site again.">
+        {/* A full page load (not a router link) so the request reaches the login gate on the server. */}
+        <a className="btn" style={{ justifySelf: "start" }} href="/logout">Log out</a>
+      </Section>
     </Page>
   );
 }

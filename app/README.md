@@ -28,7 +28,20 @@ Either:
 - **GitHub:** push this folder to a repo → vercel.com → Add New Project → import it. If the repo root is `myplan/`, set **Root Directory** to `app`. Vercel reads `vercel.json` (Vite, `dist`, SPA rewrites).
 - **CLI:** `npx vercel login`, then `npx vercel --prod` from this folder.
 
-The site is set to `noindex`. For real privacy, turn on Vercel **Deployment Protection** (password or Vercel login).
+The site is set to `noindex`.
+
+## Login
+`middleware.ts` at the repo root puts a username/password login in front of the whole site. It runs on Vercel before any file is served, so the JS bundle (which holds the plan's numbers) is never sent to someone who has not logged in. A session lasts 30 days in a signed, HttpOnly cookie; **Settings → Log out** ends it.
+
+The login is built in (`DEFAULT_USER` / `DEFAULT_PASS` in `middleware.ts`). To change it without editing code, set any of these in Vercel → Project → Settings → Environment Variables and redeploy:
+
+| Variable | Value |
+| --- | --- |
+| `AUTH_USERNAME` | username |
+| `AUTH_PASSWORD` | password |
+| `AUTH_SECRET` | a long random string: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+
+Changing any of them logs every device out. The login only runs on Vercel: `npm run dev` has no login (use `npx vercel dev` from the repo root to try it locally). It needs the Vercel project's Root Directory to be the repo root, which is what the root `vercel.json` assumes.
 
 ## Where things live
 - `src/seed.ts` — the whole plan: schedule, rules, workout, budget, milestones, 16-week blocks, topics, quiz
