@@ -57,7 +57,7 @@ function Weekly({ week, setWeek }: { week: string; setWeek: (w: string) => void 
         <Stat label="Fasts" value={`${ws.fasts}/${ws.fastTarget}`} />
         <Stat label="Daily rules" value={`${Math.round(ws.rulesAvg * 100)}%`} note={`${ws.daysLogged} days logged`} />
         <Stat label="Weight change" value={inWeek && before ? `${(inWeek.value - before.value) > 0 ? "+" : ""}${(inWeek.value - before.value).toFixed(1)}` : "—"} note={inWeek ? `${inWeek.value} kg` : "No weigh-in"} />
-        <Stat label="Study" value={`${ws.studyOwn + ws.studyNew}m`} note={`${ws.studyOwn} own resume · ${ws.studyNew} new`} />
+        <Stat label="Study" value={`${ws.studyOwn + ws.studyNew}m`} note={`${ws.studyOwn} present · ${ws.studyNew} new skill`} />
         <Stat label="Block progress" value={b ? `${Math.round(blockPct(d, b) * 100)}%` : "—"} note={b?.label} />
       </div>
     </Section>

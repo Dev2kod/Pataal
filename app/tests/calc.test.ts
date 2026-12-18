@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { PLANS, seedData } from "../src/seed";
-import { activePlan, bmi, exitCover, exitMonthCost, expectedEf, lossBand, monthLoss, offerMath, offerMonthly, paceFromDiff, planTotal, planWeek, plannedSavings, targetWeight, topicPct, blockPct, blockOverdue } from "../src/lib/calc";
+import { activePlan, bmi, exitCover, exitMonthCost, expectedEf, lossBand, monthLoss, offerMath, offerMonthly, paceFromDiff, planTotal, planWeek, plannedSavings, targetWeight, topicPct, blockPct, blockOverdue, studyLopsided } from "../src/lib/calc";
 import { alerts } from "../src/lib/alerts";
-import { WEEK_BLOCKS } from "../src/seed";
-import { isoWeek, weekStart } from "../src/lib/dates";
+import { TOPICS, WEEK_BLOCKS } from "../src/seed";
+import { addDays, isoWeek, weekStart } from "../src/lib/dates";
 
 const d = () => seedData();
 
@@ -44,10 +44,24 @@ describe("calc", () => {
     expect(offerMonthly({})).toBeNull();
   });
   it("learning progress", () => {
-    const data = d(); data.topics.successfactors = { concepts: { c1: "can_explain", c2: "learning" }, resources: {} };
-    expect(topicPct(data, "successfactors")).toBe(0.25);
-    expect(blockPct(data, WEEK_BLOCKS[1])).toBe(0.25);
-    expect(blockOverdue(data, WEEK_BLOCKS[1], "2027-01-18")).toBe(true); expect(blockOverdue(data, WEEK_BLOCKS[1], "2027-01-17")).toBe(false);
+    const data = d(); data.topics["logs-rag"] = { concepts: { c1: "can_explain", c2: "learning" }, resources: {} };
+    expect(topicPct(data, "logs-rag")).toBe(0.25);
+    expect(blockPct(data, WEEK_BLOCKS[1])).toBeCloseTo(1 / 6); // logs RAG (4 concepts) + better retrieval (2)
+    expect(blockOverdue(data, WEEK_BLOCKS[1], "2027-01-25")).toBe(true); expect(blockOverdue(data, WEEK_BLOCKS[1], "2027-01-24")).toBe(false);
+  });
+  it("every block pairs a present project with a new skill, and SAP is gone", () => {
+    for (const b of WEEK_BLOCKS.filter((x) => x.topicIds.length)) {
+      expect(b.skills.length).toBeGreaterThan(0);
+      for (const id of b.present) expect(TOPICS.find((t) => t.id === id)?.part).toBe("A");
+      for (const id of b.skills) expect(TOPICS.find((t) => t.id === id)?.part).toBe("B");
+    }
+    expect(TOPICS.some((t) => /successfactors|sap/i.test(t.id + t.title))).toBe(false);
+    expect(WEEK_BLOCKS[0].start).toBe("2026-12-21"); expect(WEEK_BLOCKS.at(-1)!.end).toBe("2027-04-11");
+    for (let i = 1; i < WEEK_BLOCKS.length; i++) expect(addDays(WEEK_BLOCKS[i - 1].end, 1)).toBe(WEEK_BLOCKS[i].start);
+  });
+  it("study balance nudges only when one side is nearly skipped", () => {
+    expect(studyLopsided(30, 20)).toBeNull(); expect(studyLopsided(60, 40)).toBeNull();
+    expect(studyLopsided(100, 10)).toBe("new"); expect(studyLopsided(10, 100)).toBe("present");
   });
   it("plan week", () => { const s = d().settings; expect(planWeek(s, "2026-12-17")).toBe(0); expect(planWeek(s, "2026-12-21")).toBe(1); expect(planWeek(s, "2027-04-11")).toBe(16); });
   it("dates", () => { expect(weekStart("2026-12-20")).toBe("2026-12-14"); expect(isoWeek("2027-01-03")).toBe("2026-W53"); expect(isoWeek("2027-01-04")).toBe("2027-W01"); });
@@ -63,5 +77,5 @@ describe("alerts", () => {
     expect(a[0].title).toBe("Eat now."); expect(a.some((x) => x.id === "slow")).toBe(true);
     for (const x of a) expect(/add (a )?fast day|fast longer|extend/i.test(`${x.title} ${x.body ?? ""}`.replace("Do NOT add fast days", ""))).toBe(false);
   });
-  it("behind on learning near the end of a block", () => expect(alerts(d(), "2027-01-15").some((a) => a.id === "learn")).toBe(true));
+  it("behind on learning near the end of a block", () => { expect(alerts(d(), "2027-01-22").some((a) => a.id === "learn")).toBe(true); expect(alerts(d(), "2027-01-15").some((a) => a.id === "learn")).toBe(false); });
 });

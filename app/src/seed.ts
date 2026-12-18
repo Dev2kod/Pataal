@@ -118,7 +118,7 @@ export const MONEY_DECISIONS = [
 ];
 
 export const MILESTONES: Milestone[] = [
-  { id: "learn", when: "Dec 2026 - Apr 2027", startDate: "2026-12-21", endDate: "2027-04-11", short: "Learn", title: "16-week learning plan (own resume + new skills)" },
+  { id: "learn", when: "Dec 2026 - Apr 2027", startDate: "2026-12-21", endDate: "2027-04-11", short: "Learn", title: "16-week learning plan: a present project and a new skill every week" },
   { id: "raise", when: "Feb 2027", startDate: "2027-02-01", endDate: "2027-02-28", short: "Raise", title: "Salary ~Rs 49-50k, new budget, update resume and LinkedIn" },
   { id: "apply", when: "Mar - Apr 2027", startDate: "2027-03-01", endDate: "2027-04-30", short: "Apply", title: "Finish the learning plan, mock interviews, start applying" },
   { id: "interview", when: "Apr - Jun 2027", startDate: "2027-04-01", endDate: "2027-06-30", short: "Interview", title: "Interview seriously; ask offers to cover the bond as a joining bonus" },
@@ -166,19 +166,31 @@ export const CHECKLIST: ChecklistItem[] = [
     "Trim skills to what I can discuss for 2+ minutes",
     "Get it to one page",
     "Add \"Notice period: 30 days\" to profiles",
+    "Cut the SAP SuccessFactors bullet to one line or drop it: it is not part of the study plan, so only claim what I can explain",
   ]),
 ];
 
+/**
+ * Each block pairs a present project (already on the resume) with a new skill built ON that project,
+ * so both are studied in the same week and every new skill ends as a bullet I can defend.
+ */
+const block = (id: string, label: string, start: string, end: string, focus: string, present: string[], skills: string[], build?: string): WeekBlock =>
+  ({ id, label, start, end, focus, present, skills, build, topicIds: [...present, ...skills] });
+
 export const WEEK_BLOCKS: WeekBlock[] = [
-  { id: "w01", label: "Weeks 1-3", start: "2026-12-21", end: "2027-01-10", focus: "Talent Board + embeddings and vector search", topicIds: ["talent-board", "fundamentals"] },
-  { id: "w04", label: "Week 4", start: "2027-01-11", end: "2027-01-17", focus: "SuccessFactors integration", topicIds: ["successfactors"] },
-  { id: "w05", label: "Weeks 5-6", start: "2027-01-18", end: "2027-01-31", focus: "Logs RAG + evaluation + hybrid search", topicIds: ["logs-rag", "evals", "retrieval"] },
-  { id: "w07", label: "Weeks 7-8", start: "2027-02-01", end: "2027-02-14", focus: "Video search + YOLO and CV basics", topicIds: ["video-search"] },
-  { id: "w09", label: "Weeks 9-10", start: "2027-02-15", end: "2027-02-28", focus: "Crane detection + Cosmos VLM", topicIds: ["crane", "cosmos-vlm"] },
-  { id: "w11", label: "Weeks 11-12", start: "2027-03-01", end: "2027-03-14", focus: "Finance agent + Lumen + MCP server", topicIds: ["finance-agent", "lumen", "mcp"] },
-  { id: "w13", label: "Weeks 13-14", start: "2027-03-15", end: "2027-03-28", focus: "Fine-tuning + AI system design", topicIds: ["fine-tuning", "system-design"] },
-  { id: "w15", label: "Weeks 15-16", start: "2027-03-29", end: "2027-04-11", focus: "Mock interviews, resume, start applying", topicIds: [] },
+  block("w01", "Weeks 1-3", "2026-12-21", "2027-01-10", "Talent Board + evaluating RAG", ["talent-board"], ["evals"], "A labelled test set for Talent Board; measure the current reranking weights on NDCG@k and recall@k"),
+  block("w04", "Weeks 4-5", "2027-01-11", "2027-01-24", "Logs RAG + better retrieval", ["logs-rag"], ["retrieval"], "Add hybrid search and a cross-encoder reranker; compare against plain vector search on a test set"),
+  block("w06", "Weeks 6-7", "2027-01-25", "2027-02-07", "Video search and crane detection + custom YOLO training", ["video-search", "crane"], ["yolo-training"], "Train YOLO on my own safety classes and compare with the stock model"),
+  block("w08", "Weeks 8-9", "2027-02-08", "2027-02-21", "Cosmos VLM + transformers and LoRA fine-tuning", ["cosmos-vlm"], ["transformers", "fine-tuning"], "A small LoRA fine-tune for resume extraction"),
+  block("w10", "Weeks 10-11", "2027-02-22", "2027-03-07", "Finance agent + MCP in depth", ["finance-agent"], ["mcp"], "An MCP server for the finance agent's tools"),
+  block("w12", "Weeks 12-13", "2027-03-08", "2027-03-21", "Lumen + production and LLMOps", ["lumen"], ["llmops"], "Deploy Lumen on Cloud Run with tracing and cost/latency numbers"),
+  block("w14", "Weeks 14-15", "2027-03-22", "2027-04-04", "Every project + AI system design", [], ["system-design"], "A 10x redesign doc for each project; start mock interviews"),
+  block("w16", "Week 16", "2027-04-05", "2027-04-11", "Resume, mock interviews, start applying", [], []),
 ];
+
+/** Studied a little every week, alongside the blocks. */
+export const THROUGHOUT = ["dsa", "fundamentals"];
+
 
 export const EXPLAIN_QUESTIONS: { key: "problem" | "architecture" | "choices" | "wentWrong" | "howIKnow"; q: string }[] = [
   { key: "problem", q: "What problem did it solve?" },
@@ -230,17 +242,6 @@ export const TOPICS: TopicSeed[] = [
     ["Pinecone: rerankers", "https://www.pinecone.io/learn/series/rag/rerankers/"],
     ["Evidently: ranking metrics", "https://www.evidentlyai.com/ranking-metrics"],
     ["OWASP Top 10 for LLM apps", "https://genai.owasp.org/llm-top-10/"],
-  ]),
-  topic("successfactors", "A", "SAP SuccessFactors integration", "Phase 2 of Talent Board, presented to the CHRO.", [
-    "OData v2 basics: entities, $filter, $select, $expand, paging",
-    "Incremental sync using a last-modified timestamp",
-    "Status writeback (upsert) and error handling",
-    "systemd timers vs cron",
-  ], [
-    ["OData basic tutorial", "https://www.odata.org/getting-started/basic-tutorial/"],
-    ["SAP Learning: SuccessFactors EC OData API", "https://learning.sap.com/courses/exploring-sap-successfactors-employee-central-odata-api"],
-    ["SAP KBA 2613670 (API guide links)", "https://userapps.support.sap.com/sap/support/knowledge/en/2613670"],
-    ["Arch Wiki: systemd timers", "https://wiki.archlinux.org/title/Systemd/Timers"],
   ]),
   topic("logs-rag", "A", "RAG over safety-camera logs", "Semantic search over camera logs with sub-second answers.", [
     "Sentence Transformers and the MiniLM model",
@@ -328,7 +329,7 @@ export const TOPICS: TopicSeed[] = [
     ["Evidently ranking metrics", "https://www.evidentlyai.com/ranking-metrics"],
     ["Your AI product needs evals", "https://hamel.dev/blog/posts/evals/"],
     ["Evaluating LLM-evaluators", "https://eugeneyan.com/writing/llm-evaluators/"],
-  ], "Test sets for the logs RAG and Talent Board"),
+  ], "A labelled test set for Talent Board"),
   topic("retrieval", "B", "Better retrieval", "Hybrid search and rerankers.", [
     "Hybrid search: keyword (tsvector/BM25) + vector, merged with reciprocal rank fusion",
     "Cross-encoder rerankers vs bi-encoders",
@@ -337,15 +338,22 @@ export const TOPICS: TopicSeed[] = [
     ["Neon BM25 + vector RRF", "https://neon.com/guides/hybrid-search-postgres-bm25-vector-rrf"],
     ["SBERT retrieve & re-rank", "https://sbert.net/examples/applications/retrieve_rerank/README.html"],
     ["Pinecone rerankers", "https://www.pinecone.io/learn/series/rag/rerankers/"],
-  ], "Compare against Talent Board weighted reranking on the same test set"),
-  topic("fine-tuning", "B", "Fine-tuning", "Adapting models to my own data.", [
-    "LoRA and QLoRA", "Custom YOLO training",
+  ], "Hybrid search and a reranker on the logs RAG, compared on a test set"),
+  topic("fine-tuning", "B", "LoRA fine-tuning", "Adapting a language model to my own data.", [
+    "LoRA and QLoRA: what is trained, what is frozen, and why it fits on one GPU",
+    "Preparing a small instruction dataset from my own extraction outputs",
   ], [
     ["Unsloth fine-tuning guide", "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide"],
     ["HF PEFT", "https://huggingface.co/docs/peft"],
     ["QLoRA paper", "https://arxiv.org/abs/2305.14314"],
+  ], "A small LoRA fine-tune for resume extraction"),
+  topic("yolo-training", "B", "Custom YOLO training", "Teaching the detector my own safety classes.", [
+    "Custom YOLO training: dataset format, train/val split, labelling",
+    "Reading the results: precision, recall, mAP50 and mAP50-95",
+  ], [
     ["Ultralytics train", "https://docs.ultralytics.com/modes/train/"],
-  ], "Resume extraction model, or YOLO on safety classes"),
+    ["Ultralytics: YOLO performance metrics", "https://docs.ultralytics.com/guides/yolo-performance-metrics/"],
+  ], "YOLO trained on my own safety classes"),
   topic("mcp", "B", "MCP in depth", "Model Context Protocol, end to end.", [
     "Tools, resources and prompts", "Transports",
   ], [
@@ -353,7 +361,7 @@ export const TOPICS: TopicSeed[] = [
     ["TypeScript SDK", "https://github.com/modelcontextprotocol/typescript-sdk"],
     ["Anthropic Academy: Intro to MCP", "https://anthropic.skilljar.com/introduction-to-model-context-protocol"],
     ["HF MCP course", "https://huggingface.co/learn/mcp-course/unit0/introduction"],
-  ], "An MCP server for the finance agent tools"),
+  ], "An MCP server for the finance agent's tools"),
   topic("llmops", "B", "Production and LLMOps", "Running AI systems for real.", [
     "Logging, tracing, monitoring", "Caching, cost and latency",
   ], [
@@ -361,7 +369,7 @@ export const TOPICS: TopicSeed[] = [
     ["OpenTelemetry GenAI", "https://opentelemetry.io/docs/specs/semconv/gen-ai/"],
     ["Cloud Run docs", "https://cloud.google.com/run/docs"],
     ["Made With ML", "https://madewithml.com"],
-  ], "Deploy one project on Cloud Run"),
+  ], "Deploy Lumen on Cloud Run with tracing"),
   topic("system-design", "B", "AI system design", "Thinking at 10x scale.", [
     "Redesign reasoning: bottlenecks, queues, caching and scaling for each project",
   ], [
@@ -369,7 +377,7 @@ export const TOPICS: TopicSeed[] = [
     ["Building a generative AI platform", "https://huyenchip.com/2024/07/25/genai-platform.html"],
     ["Patterns for LLM systems", "https://eugeneyan.com/writing/llm-patterns/"],
   ], "Redesign each project at 10x scale (written design doc)"),
-  topic("transformers", "B", "Transformers and attention", "Runs throughout the 16 weeks.", [
+  topic("transformers", "B", "Transformers and attention", "How the models inside every project work; paired with the Cosmos VLM.", [
     "Self-attention, multi-head attention, positional encoding",
     "Decoder-only vs encoder models (links to embeddings and cross-encoders)",
   ], [

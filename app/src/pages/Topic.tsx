@@ -4,7 +4,7 @@ import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { Bar, Ext, Icon, Page, Section, Tick } from "../components/ui";
 import { conceptState, topicPct } from "../lib/calc";
-import { EXPLAIN_QUESTIONS, QUIZ, TOPICS } from "../seed";
+import { EXPLAIN_QUESTIONS, QUIZ, TOPICS, WEEK_BLOCKS } from "../seed";
 import { ensureTopic, useData, useUpdate } from "../store";
 import type { ConceptState, TopicState } from "../types";
 
@@ -24,9 +24,11 @@ export default function Topic() {
   const pct = topicPct(d, t.id); const counts = STATES.map((x) => t.concepts.filter((c) => conceptState(st, c.id) === x.s).length);
   const explained = EXPLAIN_QUESTIONS.filter((q) => st?.explain?.[q.key]?.trim()).length;
   const hasQuiz = QUIZ.some((q) => q.topicId === t.id);
+  const block = WEEK_BLOCKS.find((b) => b.topicIds.includes(t.id));
+  const pair = block ? (block.present.includes(t.id) ? block.skills : block.present).map((id) => TOPICS.find((x) => x.id === id)?.title).join(" and ") || "every project" : "";
 
   return (
-    <Page title={t.title} kicker={t.part === "A" ? "Part A · own my resume" : t.part === "B" ? "Part B · new skills" : "Fundamentals"} back="/learn" backLabel="Learning"
+    <Page title={t.title} kicker={`${t.part === "A" ? "Present work, on my resume" : t.part === "B" ? "New skill" : "Fundamentals"}${block ? ` · ${block.label}, paired with ${pair}` : ""}`} back="/learn" backLabel="Learning"
       action={hasQuiz ? <Link to={`/quiz?topic=${t.id}`} className="btn btn-primary">Take the quiz</Link> : undefined}>
       <section className="card card-career stack">
         {t.summary && <p style={{ fontSize: 17 }}>{t.summary}</p>}

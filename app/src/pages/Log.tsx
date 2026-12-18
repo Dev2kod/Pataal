@@ -77,8 +77,8 @@ export default function Log() {
       <section className="card card-career stack">
         <h2>Study</h2>
         <div className="grid-2">
-          <label className="field"><span>Own resume (minutes)</span><Num value={log.studyOwn} onChange={(v) => set((l) => { l.studyOwn = v; })} step={5} placeholder="0" /></label>
-          <label className="field"><span>New skills (minutes)</span><Num value={log.studyNew} onChange={(v) => set((l) => { l.studyNew = v; })} step={5} placeholder="0" /></label>
+          <label className="field"><span>Present project (minutes)</span><Num value={log.studyOwn} onChange={(v) => set((l) => { l.studyOwn = v; })} step={5} placeholder="0" /></label>
+          <label className="field"><span>New skill (minutes)</span><Num value={log.studyNew} onChange={(v) => set((l) => { l.studyNew = v; })} step={5} placeholder="0" /></label>
         </div>
         <Tick on={!!log.dsaDone} onChange={(v) => set((l) => { l.dsaDone = v; })}>DSA done (30 min)</Tick>
         <label className="field"><span>Note</span><textarea className="input" value={log.note ?? ""} onChange={(e) => set((l) => { l.note = e.target.value; })} placeholder="Anything worth remembering about today" /></label>

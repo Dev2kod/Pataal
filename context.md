@@ -70,7 +70,7 @@ This file is the full spec: features, pages, data model, design, seed data and b
 /health/routine   Weekly routine reference (schedule, workout, rules, snacks)
 /money            Money: budget vs actual, emergency fund progress
 /career           Career: timeline, HR checklist, resume fixes
-/learn            Learning: 16-week plan, Part A, Part B, fundamentals
+/learn            Learning: 16-week plan (present project + new skill per block), topics
 /learn/:topicId   Topic detail: concept checklist, resources, notes, "explain" write-up
 /quiz             Quizzes (Talent Board first), score history
 /review           Weekly & monthly reviews
@@ -169,9 +169,9 @@ A read-only reference page (same content as the "Weekly health routine" design b
 
 ### 5.7 Learning (`/learn`)
 
-- **16-week plan view:** 8 blocks (cards) with dates. The current block is highlighted. Each block shows % of its concepts ticked. Overdue blocks turn amber.
-- **Balance meter:** study minutes this week split into "Own resume" vs "New skills" vs target 70/30.
-- **Topic list:** Part A (8 projects + fundamentals) and Part B (8 skills), each with progress.
+- **16-week plan view:** 8 blocks with dates. Each block pairs a **present project** (already on my resume) with a **new skill** built on that project, plus the build that ties them together, so both are studied in the same weeks. The current block is highlighted. Each block shows % of its concepts ticked. Overdue blocks turn amber.
+- **Balance meter:** study minutes this week split into "Present project" vs "New skill", target about 60/40, both every week.
+- **Topic list:** present work (7 projects), new skills (9) and fundamentals, each with progress and the block it belongs to.
 - **Topic detail (`/learn/:topicId`):**
   - Concept checklist. Each concept has 3 states: `not started` → `learning` → `can explain without notes`.
   - The 5-question "explain without notes" test as text boxes (problem solved, architecture, choices and alternatives, what went wrong, how I know it works).
@@ -439,7 +439,7 @@ blockOverdue = today > block.end && blockPct < 1;
 - 1st of the month → "Monthly review due".
 - Fast day + `dizzyOnFast` → "Eat now. Never push through dizziness."
 - Current week block < 50% with 3 days left → "Behind on learning".
-- Study split this week < 60% own-resume (until Apr 2027) → "Rebalance: 70% own resume".
+- A week with 60+ study minutes where the present project is under 25% or the new skill under 20% → "Make time for the present project / the new skill".
 
 ---
 
@@ -598,7 +598,7 @@ Decisions: not prepaying the loan for now; avoid lifestyle inflation after the r
 
 | id | When | Start | End | Title |
 | --- | --- | --- | --- | --- |
-| `learn` | Dec 2026 - Apr 2027 | 2026-12-21 | 2027-04-11 | 16-week learning plan (own resume + new skills) |
+| `learn` | Dec 2026 - Apr 2027 | 2026-12-21 | 2027-04-11 | 16-week learning plan: a present project and a new skill every week |
 | `raise` | Feb 2027 | 2027-02-01 | 2027-02-28 | Salary ~Rs 49-50k, new budget, update resume and LinkedIn |
 | `apply` | Mar - Apr 2027 | 2027-03-01 | 2027-04-30 | Finish the learning plan, mock interviews, start applying |
 | `interview` | Apr - Jun 2027 | 2027-04-01 | 2027-06-30 | Interview seriously; ask offers to cover the bond as a joining bonus |
@@ -624,20 +624,22 @@ Resume fixes (`resume`):
 
 ### 9.11 16-week blocks
 
-| id | Label | Start | End | Focus | topicIds |
-| --- | --- | --- | --- | --- | --- |
-| `w01` | Weeks 1-3 | 2026-12-21 | 2027-01-10 | Talent Board + embeddings and vector search | talent-board, fundamentals |
-| `w04` | Week 4 | 2027-01-11 | 2027-01-17 | SuccessFactors integration | successfactors |
-| `w05` | Weeks 5-6 | 2027-01-18 | 2027-01-31 | Logs RAG + evaluation + hybrid search | logs-rag, evals, retrieval |
-| `w07` | Weeks 7-8 | 2027-02-01 | 2027-02-14 | Video search + YOLO and CV basics | video-search |
-| `w09` | Weeks 9-10 | 2027-02-15 | 2027-02-28 | Crane detection + Cosmos VLM | crane, cosmos-vlm |
-| `w11` | Weeks 11-12 | 2027-03-01 | 2027-03-14 | Finance agent + Lumen + MCP server | finance-agent, lumen, mcp |
-| `w13` | Weeks 13-14 | 2027-03-15 | 2027-03-28 | Fine-tuning + AI system design | fine-tuning, system-design |
-| `w15` | Weeks 15-16 | 2027-03-29 | 2027-04-11 | Mock interviews, resume, start applying | — |
+Every block pairs a present project with a new skill built on it, studied in the same weeks (about 60% present, 40% new). SAP SuccessFactors is not part of the plan.
 
-Throughout: DSA (30 min, a few times a week) and transformer fundamentals.
+| id | Label | Start | End | Present project | New skill | Build that ties them together |
+| --- | --- | --- | --- | --- | --- | --- |
+| `w01` | Weeks 1-3 | 2026-12-21 | 2027-01-10 | talent-board | evals | A labelled test set for Talent Board; measure the current reranking weights on NDCG@k and recall@k |
+| `w04` | Weeks 4-5 | 2027-01-11 | 2027-01-24 | logs-rag | retrieval | Hybrid search and a cross-encoder reranker, compared with plain vector search on a test set |
+| `w06` | Weeks 6-7 | 2027-01-25 | 2027-02-07 | video-search, crane | yolo-training | YOLO trained on my own safety classes, compared with the stock model |
+| `w08` | Weeks 8-9 | 2027-02-08 | 2027-02-21 | cosmos-vlm | transformers, fine-tuning | A small LoRA fine-tune for resume extraction |
+| `w10` | Weeks 10-11 | 2027-02-22 | 2027-03-07 | finance-agent | mcp | An MCP server for the finance agent's tools |
+| `w12` | Weeks 12-13 | 2027-03-08 | 2027-03-21 | lumen | llmops | Deploy Lumen on Cloud Run with tracing and cost/latency numbers |
+| `w14` | Weeks 14-15 | 2027-03-22 | 2027-04-04 | every project (revision) | system-design | A 10x redesign doc for each project; start mock interviews |
+| `w16` | Week 16 | 2027-04-05 | 2027-04-11 | — | — | Resume, mock interviews, start applying |
 
-### 9.12 Topics — Part A: own my resume
+Every week alongside the block: DSA (30 min, a few times a week) and fundamentals.
+
+### 9.12 Topics — present work (on my resume)
 
 **`talent-board` — Talent Board (highest priority).** AI resume screening over ~1,800 resumes; FastAPI + React/TypeScript; adopted by HR.
 - Concepts: PyMuPDF vs Surya OCR vs Docling, when each is needed · Structured extraction with gpt-oss:20b via Ollama, JSON-schema output · What makes extraction deterministic (temperature, constrained decoding) · Qwen3-Embedding-8B, why 1024 dims · Normalized embeddings and cosine similarity · PostgreSQL + pgvector; halfvec trade-offs · HNSW vs IVFFlat; HNSW parameters (m, ef_construction, ef_search) · Chunking resumes · Weighted reranking (JD evidence, mandatory/preferred keywords, experience, location): how weights were chosen and validated · Why a local LLM (data privacy)
@@ -664,10 +666,6 @@ Throughout: DSA (30 min, a few times a week) and transformer fundamentals.
   - Pinecone: rerankers — https://www.pinecone.io/learn/series/rag/rerankers/
   - Evidently: ranking metrics — https://www.evidentlyai.com/ranking-metrics
   - OWASP Top 10 for LLM apps — https://genai.owasp.org/llm-top-10/
-
-**`successfactors` — Phase 2: SAP SuccessFactors integration** (presented to CHRO).
-- Concepts: OData v2 basics ($filter, $select, $expand, paging) · Incremental sync with a last-modified timestamp · Status writeback (upsert) and error handling · systemd timers vs cron
-- Resources: OData basic tutorial — https://www.odata.org/getting-started/basic-tutorial/ · SAP Learning: SuccessFactors EC OData API — https://learning.sap.com/courses/exploring-sap-successfactors-employee-central-odata-api · SAP KBA 2613670 (API guide links) — https://userapps.support.sap.com/sap/support/knowledge/en/2613670 · Arch Wiki: systemd timers — https://wiki.archlinux.org/title/Systemd/Timers
 
 **`logs-rag` — RAG over safety-camera logs.**
 - Concepts: Sentence Transformers and MiniLM · ChromaDB collections and top-k retrieval · Semantic search vs metadata filters · Measuring sub-second latency
@@ -697,32 +695,36 @@ Throughout: DSA (30 min, a few times a week) and transformer fundamentals.
 - Concepts: Python · SQL · REST APIs · Docker · Git · Embeddings and vector search in general
 - Resources: Python tutorial — https://docs.python.org/3/tutorial/ · SQLBolt — https://sqlbolt.com · MDN HTTP overview — https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview · FastAPI tutorial — https://fastapi.tiangolo.com/tutorial/ · Docker get started — https://docs.docker.com/get-started/ · Pro Git — https://git-scm.com/book/en/v2 · Learn Git Branching — https://learngitbranching.js.org · SBERT semantic search — https://sbert.net/examples/applications/semantic-search/README.html
 
-### 9.13 Topics — Part B: new skills
+### 9.13 Topics — new skills (each built on a present project)
 
-**`evals` — Evaluating RAG and LLMs.** Build: test sets for logs RAG and Talent Board.
+**`evals` — Evaluating RAG and LLMs.** Paired with Talent Board. Build: a labelled test set for Talent Board.
 - Concepts: recall@k, MRR, NDCG · Faithfulness and answer relevance · LLM-as-judge
 - Resources: Ragas — https://docs.ragas.io · Ragas paper — https://arxiv.org/abs/2309.15217 · Evidently ranking metrics — https://www.evidentlyai.com/ranking-metrics · Your AI product needs evals — https://hamel.dev/blog/posts/evals/ · Evaluating LLM-evaluators — https://eugeneyan.com/writing/llm-evaluators/
 
-**`retrieval` — Better retrieval.** Build: compare against Talent Board weighted reranking.
+**`retrieval` — Better retrieval.** Paired with the logs RAG. Build: hybrid search and a reranker, compared on a test set.
 - Concepts: Hybrid search (keyword + vector, RRF) · Cross-encoder rerankers vs bi-encoders
 - Resources: Supabase hybrid search — https://supabase.com/docs/guides/ai/hybrid-search · Neon BM25 + vector RRF — https://neon.com/guides/hybrid-search-postgres-bm25-vector-rrf · SBERT retrieve & re-rank — https://sbert.net/examples/applications/retrieve_rerank/README.html · Pinecone rerankers — https://www.pinecone.io/learn/series/rag/rerankers/
 
-**`fine-tuning` — Fine-tuning.** Build: resume extraction model, or YOLO on safety classes.
-- Concepts: LoRA and QLoRA · Custom YOLO training
-- Resources: Unsloth fine-tuning guide — https://unsloth.ai/docs/get-started/fine-tuning-llms-guide · HF PEFT — https://huggingface.co/docs/peft · QLoRA paper — https://arxiv.org/abs/2305.14314 · Ultralytics train — https://docs.ultralytics.com/modes/train/
+**`yolo-training` — Custom YOLO training.** Paired with video search and crane detection. Build: YOLO on my own safety classes.
+- Concepts: Dataset format, train/val split, labelling · Precision, recall, mAP50 and mAP50-95
+- Resources: Ultralytics train — https://docs.ultralytics.com/modes/train/ · Ultralytics performance metrics — https://docs.ultralytics.com/guides/yolo-performance-metrics/
 
-**`mcp` — MCP in depth.** Build: MCP server for the finance agent tools.
+**`fine-tuning` — LoRA fine-tuning.** Paired with the Cosmos VLM (with transformers). Build: a small LoRA fine-tune for resume extraction.
+- Concepts: LoRA and QLoRA (what is trained, what is frozen) · Preparing a small instruction dataset from my own extraction outputs
+- Resources: Unsloth fine-tuning guide — https://unsloth.ai/docs/get-started/fine-tuning-llms-guide · HF PEFT — https://huggingface.co/docs/peft · QLoRA paper — https://arxiv.org/abs/2305.14314
+
+**`mcp` — MCP in depth.** Paired with the finance agent. Build: an MCP server for the finance agent's tools.
 - Concepts: Tools, resources and prompts · Transports
 - Resources: MCP docs — https://modelcontextprotocol.io · TypeScript SDK — https://github.com/modelcontextprotocol/typescript-sdk · Anthropic Academy: Intro to MCP — https://anthropic.skilljar.com/introduction-to-model-context-protocol · HF MCP course — https://huggingface.co/learn/mcp-course/unit0/introduction
 
-**`llmops` — Production and LLMOps.** Build: deploy one project on Cloud Run (this tracker's v2 counts).
+**`llmops` — Production and LLMOps.** Paired with Lumen. Build: deploy Lumen on Cloud Run with tracing.
 - Concepts: Logging, tracing, monitoring · Caching, cost and latency
 - Resources: Langfuse — https://langfuse.com/docs · OpenTelemetry GenAI — https://opentelemetry.io/docs/specs/semconv/gen-ai/ · Cloud Run docs — https://cloud.google.com/run/docs · Made With ML — https://madewithml.com
 
-**`system-design` — AI system design.** Build: redesign each project at 10x scale.
+**`system-design` — AI system design.** Paired with every project (revision). Build: redesign each project at 10x scale.
 - Resources: System Design Primer — https://github.com/donnemartin/system-design-primer · Building a generative AI platform — https://huyenchip.com/2024/07/25/genai-platform.html · Patterns for LLM systems — https://eugeneyan.com/writing/llm-patterns/
 
-**`transformers` — Transformers and attention.**
+**`transformers` — Transformers and attention.** Paired with the Cosmos VLM.
 - Concepts: Self-attention, multi-head attention, positional encoding · Decoder-only vs encoder models
 - Resources: Illustrated Transformer — https://jalammar.github.io/illustrated-transformer/ · 3Blue1Brown neural networks — https://www.3blue1brown.com/topics/neural-networks · Let's build GPT — https://www.youtube.com/watch?v=kCc8FmEb1nY · Zero to Hero — https://karpathy.ai/zero-to-hero.html
 
@@ -730,7 +732,7 @@ Throughout: DSA (30 min, a few times a week) and transformer fundamentals.
 - Concepts: Arrays, hashing, two pointers, sliding window · Stacks, binary search, linked lists, trees · Graphs, heaps, basic DP
 - Resources: NeetCode roadmap — https://neetcode.io/roadmap · Striver A2Z sheet — https://takeuforward.org/strivers-a2z-dsa-course/strivers-a2z-dsa-course-sheet-2
 
-"Explain without notes" test (for every Part A bullet): problem solved · end-to-end architecture · why each choice and the alternatives · what went wrong · how I know it works. Method: read the code line by line, rebuild a small version with Claude as a tutor, write a one-page explanation in my own words.
+"Explain without notes" test (for every present-work bullet): problem solved · end-to-end architecture · why each choice and the alternatives · what went wrong · how I know it works. Method: read the code line by line, rebuild a small version with Claude as a tutor, write a one-page explanation in my own words.
 
 ### 9.14 Quiz seed — Talent Board (correct answer marked ✅)
 

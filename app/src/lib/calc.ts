@@ -70,6 +70,15 @@ export const actualTotal = (a?: MonthActual) => (a ? Object.values(a.lines).redu
 export const actualSavings = (a?: MonthActual) => (a ? (a.lines.sip || 0) + (a.lines.emergency || 0) : 0);
 export const savingsRate = (savings: number, income: number) => (income > 0 ? savings / income : 0);
 
+/** Study split target: about 60% on present projects, 40% on the new skill, both every week. */
+export const STUDY_TARGET_PRESENT = 0.6;
+/** Nudge when a week with real study time (an hour or more) has nearly skipped one side. */
+export const studyLopsided = (own: number, fresh: number): "present" | "new" | null => {
+  const total = own + fresh;
+  if (total < 60) return null;
+  return own / total < 0.25 ? "present" : fresh / total < 0.2 ? "new" : null;
+};
+
 export const efBalance = (d: Data) => d.fundEntries.reduce((a, e) => a + e.amount, 0);
 
 /** Bills that still have to be paid in the month with no salary. */

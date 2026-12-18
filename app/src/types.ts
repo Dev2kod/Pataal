@@ -75,7 +75,11 @@ export interface TopicState {
   onePager?: string;
   notes?: string;
 }
-export interface WeekBlock { id: string; label: string; start: ISODate; end: ISODate; focus: string; topicIds: string[] }
+export interface WeekBlock {
+  id: string; label: string; start: ISODate; end: ISODate; focus: string;
+  present: string[]; skills: string[]; build?: string;
+  topicIds: string[]; // present + skills, used for progress
+}
 export interface QuizQuestion { id: string; topicId: string; prompt: string; options: string[]; explanation: string }
 export interface QuizAttempt { id: string; topicId: string; date: ISODate; missed: string[]; score: number; total: number }
 export interface Review { id: string; kind: "weekly" | "monthly"; period: string; wentWell: string; slipped: string; change: string; createdOn: ISODate }

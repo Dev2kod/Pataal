@@ -1,5 +1,5 @@
 import type { Data, ISODate } from "../types";
-import { blockPct, currentBlock, latest, monthLoss, series, weekStats } from "./calc";
+import { blockPct, currentBlock, latest, monthLoss, series, studyLopsided, weekStats } from "./calc";
 import { addDays, daysBetween, monthOf, parse, toISO, weekDates, weekday } from "./dates";
 
 export interface Alert { id: string; tone: "info" | "warn" | "danger"; title: string; body?: string; to?: string; cta?: string }
@@ -35,9 +35,10 @@ export function alerts(d: Data, now: ISODate): Alert[] {
   if (b && b.topicIds.length && blockPct(d, b) < 0.5 && daysBetween(now, b.end) <= 3)
     out.push({ id: "learn", tone: "warn", title: `Behind on learning: ${b.label}`, body: `${b.focus} is under 50% with ${daysBetween(now, b.end)} day(s) left.`, to: "/learn", cta: "Open plan" });
 
-  const ws = weekStats(d, now); const total = ws.studyOwn + ws.studyNew;
-  if (now < "2027-04-01" && total >= 60 && ws.studyOwn / total < 0.6)
-    out.push({ id: "balance", tone: "info", title: "Rebalance study time", body: "Aim for about 70% on your own resume until April.", to: "/learn", cta: "See balance" });
+  const ws = weekStats(d, now); const skipped = studyLopsided(ws.studyOwn, ws.studyNew);
+  if (b && b.topicIds.length && skipped)
+    out.push({ id: "balance", tone: "info", title: skipped === "new" ? "Make time for the new skill" : "Make time for the present project",
+      body: `This block pairs both: about 60% on the project already on your resume, 40% on the new skill built on it.`, to: "/learn", cta: "See this block" });
 
   if (addDays(now, 0) && d.checklist.filter((c) => c.group === "hr" && !c.done).length && now >= "2027-03-01")
     out.push({ id: "hr", tone: "info", title: "HR answers still open", body: "Get the bond and settlement answers in writing before applying.", to: "/career", cta: "HR checklist" });
