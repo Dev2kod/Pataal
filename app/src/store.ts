@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { produce } from "immer";
 import { get as idbGet, set as idbSet, del as idbDel } from "idb-keyval";
 import { seedData } from "./seed";
+import { migrate } from "./lib/migrate";
 import type { DailyLog, Data, ISODate, TopicState } from "./types";
 
 /** IndexedDB first; falls back to localStorage, then to memory, so the app always renders. */
@@ -31,7 +32,7 @@ export const useStore = create<Store>()(
       data: seedData(),
       savedAt: 0,
       update: (fn) => set((s) => ({ data: produce(s.data, fn), savedAt: Date.now() })),
-      replace: (d) => set({ data: { ...seedData(), ...d }, savedAt: Date.now() }),
+      replace: (d) => set({ data: migrate(d), savedAt: Date.now() }),
       reset: () => set({ data: seedData(), savedAt: Date.now() }),
     }),
     {
@@ -41,15 +42,7 @@ export const useStore = create<Store>()(
       partialize: (s) => ({ data: s.data }),
       merge: (persisted, current) => {
         const p = persisted as { data?: Partial<Data> } | undefined;
-        const seed = seedData();
-        if (!p?.data) return current;
-        const { zoom: _oldZoom, ...saved } = p.data as Partial<Data> & { zoom?: unknown };
-        const data = { ...seed, ...saved, settings: { ...seed.settings, ...saved.settings } } as Data;
-        // the old "depth" look (colours changing per page) became "match the device"
-        if (!["system", "light", "dark"].includes(data.settings.theme)) data.settings.theme = "system";
-        // keep new seed checklist items that older saves do not have
-        for (const c of seed.checklist) if (!data.checklist.some((x) => x.id === c.id)) data.checklist.push(c);
-        return { ...current, data };
+        return p?.data ? { ...current, data: migrate(p.data) } : current;
       },
     },
   ),

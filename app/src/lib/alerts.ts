@@ -1,6 +1,6 @@
 import type { Data, ISODate } from "../types";
 import { blockPct, currentBlock, latest, monthLoss, series, studyLopsided, weekStats } from "./calc";
-import { addDays, daysBetween, monthOf, parse, toISO, weekDates, weekday } from "./dates";
+import { addDays, daysBetween, isoWeek, monthOf, parse, toISO, weekDates, weekday } from "./dates";
 
 export interface Alert { id: string; tone: "info" | "warn" | "danger"; title: string; body?: string; to?: string; cta?: string }
 
@@ -18,14 +18,21 @@ export function alerts(d: Data, now: ISODate): Alert[] {
     return out;
   }
 
-  const week = weekDates(now);
-  const weighedThisWeek = series(d.measurements, "weight").some((m) => week.includes(m.date));
-  if (weekday(now) === 0 && !weighedThisWeek) out.push({ id: "weigh", tone: "warn", title: "Weigh-in due", body: "Sunday is weigh-in day.", to: "/health", cta: "Add weight" });
+  const weighDates = series(d.measurements, "weight").map((m) => m.date);
+  const weighedIn = (dates: ISODate[]) => weighDates.some((x) => dates.includes(x));
+  const wd = weekday(now); const yesterday = addDays(now, -1);
+  if (wd === 0 && !weighedIn(weekDates(now))) out.push({ id: "weigh", tone: "warn", title: "Weigh-in due", body: "Sunday is weigh-in day.", to: "/health", cta: "Add weight" });
+  // Monday catch-up for a missed Sunday (not on day 1: the starting weight covers that)
+  if (wd === 1 && yesterday >= s.startDate && !weighedIn([...weekDates(yesterday), now]))
+    out.push({ id: "weigh", tone: "warn", title: "Weigh-in missed yesterday", body: "Weigh in today instead, before breakfast.", to: "/health", cta: "Add weight" });
+
+  if (wd === 0 && !d.reviews.some((r) => r.kind === "weekly" && r.period === isoWeek(now)))
+    out.push({ id: "weekly", tone: "info", title: "Weekly review due", body: "Five minutes: what went well, what slipped, one change for next week.", to: "/review", cta: "Review" });
 
   const lastWaist = latest(d.measurements, "waist");
   if (!lastWaist || daysBetween(lastWaist.date, now) >= 14) out.push({ id: "waist", tone: "info", title: "Waist measurement due", body: "Every 2 weeks, at belly-button level.", to: "/health", cta: "Add waist" });
 
-  if (parse(now).getDate() === 1 && !d.reviews.some((r) => r.kind === "monthly" && r.period === prevMonth(monthOf(now))))
+  if (parse(now).getDate() <= 7 && !d.reviews.some((r) => r.kind === "monthly" && r.period === prevMonth(monthOf(now))))
     out.push({ id: "monthly", tone: "info", title: "Monthly review due", to: "/review", cta: "Review" });
 
   const loss = monthLoss(d.measurements, prevMonth(monthOf(now)));
@@ -40,7 +47,7 @@ export function alerts(d: Data, now: ISODate): Alert[] {
     out.push({ id: "balance", tone: "info", title: skipped === "new" ? "Make time for the new skill" : "Make time for the present project",
       body: `This block pairs both: about 60% on the project already on your resume, 40% on the new skill built on it.`, to: "/learn", cta: "See this block" });
 
-  if (addDays(now, 0) && d.checklist.filter((c) => c.group === "hr" && !c.done).length && now >= "2027-03-01")
+  if (d.checklist.filter((c) => c.group === "hr" && !c.done).length && now >= "2027-03-01")
     out.push({ id: "hr", tone: "info", title: "HR answers still open", body: "Get the bond and settlement answers in writing before applying.", to: "/career", cta: "HR checklist" });
 
   return out;

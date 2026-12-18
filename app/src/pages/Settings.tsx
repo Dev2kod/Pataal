@@ -10,11 +10,12 @@ export default function Settings() {
   const [msg, setMsg] = useState(""); const file = useRef<HTMLInputElement>(null);
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `pataal-backup-${today()}.json`; a.click(); URL.revokeObjectURL(a.href);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `pataal-backup-${today()}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000); // revoking at once can cancel the download in Safari/Firefox
     setMsg("Backup downloaded. Keep it somewhere private.");
   };
   const importJson = async (f: File) => {
-    try { const parsed = JSON.parse(await f.text()) as Data; if (!parsed.settings || !parsed.logs) throw new Error(); replace(parsed); setMsg("Imported. Everything is restored."); }
+    try { const parsed = JSON.parse(await f.text()) as Data; if (!parsed || typeof parsed !== "object" || typeof parsed.settings !== "object" || typeof parsed.logs !== "object") throw new Error(); replace(parsed); setMsg("Imported. Everything is restored."); }
     catch { setMsg("That file isn't a Pataal backup."); }
   };
   const date = (label: string, v: string, fn: (v: string) => void) => <label className="field"><span>{label}</span><input className="input" type="date" value={v} onChange={(e) => e.target.value && fn(e.target.value)} /></label>;

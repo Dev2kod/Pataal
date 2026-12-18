@@ -71,7 +71,7 @@ export default function Money() {
           <ul style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 6 }}>{MONEY_DECISIONS.map((x) => <li key={x}>{x}</li>)}</ul>
           <div className="scroll"><table><thead><tr><th>Budget</th><th className="r">Now</th><th className="r">From Feb 2027</th></tr></thead><tbody>
             {CATEGORIES.map((c) => <tr key={c.id}><td>{c.label}</td><td className="r">{PLANS[0].lines[c.id].toLocaleString("en-IN")}</td><td className="r">{PLANS[1].lines[c.id].toLocaleString("en-IN")}</td></tr>)}
-            <tr><td><b>Total</b></td><td className="r"><b>31,000</b></td><td className="r"><b>49,000</b></td></tr>
+            <tr><td><b>Total</b></td><td className="r"><b>{planTotal(PLANS[0]).toLocaleString("en-IN")}</b></td><td className="r"><b>{planTotal(PLANS[1]).toLocaleString("en-IN")}</b></td></tr>
           </tbody></table></div>
         </Section>
       </div>

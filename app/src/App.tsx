@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Icon, SavedChip } from "./components/ui";
 import { APP_NAME } from "./seed";
 import { useData, useStore } from "./store";
+import { useToday } from "./lib/useToday";
 import Today from "./pages/Dashboard";
 import Log from "./pages/Log";
 import Health from "./pages/Health";
@@ -56,6 +57,7 @@ export default function App() {
   const data = useData();
   const { pathname } = useLocation();
   const [more, setMore] = useState(false);
+  const day = useToday();
   useTheme(data.settings.theme);
 
   useEffect(() => { setMore(false); window.scrollTo(0, 0); }, [pathname]);
@@ -75,7 +77,8 @@ export default function App() {
         <div className="topbar">
           <Link to="/" className="brand"><b>{APP_NAME}</b><span>पाताल</span></Link>
         </div>
-        <main>
+        {/* keyed by the date: at midnight every page re-reads today, including date fields that default to it */}
+        <main key={day}>
           <Routes>
             <Route path="/" element={<Today />} />
             <Route path="/log" element={<Log />} />

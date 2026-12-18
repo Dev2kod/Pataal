@@ -5,8 +5,8 @@
  * numbers) reaches a browser that has not logged in. The app itself is static and keeps its
  * data in IndexedDB; this only decides who may load it.
  *
- * Login: admin / devesh239 (DEFAULT_USER / DEFAULT_PASS below). Optional overrides in
- * Vercel → Project → Settings → Environment Variables:
+ * The login lives only in Vercel → Project → Settings → Environment Variables (all three required;
+ * without them every request gets a 503 "not set up" page, never an open site):
  *   AUTH_USERNAME   the username
  *   AUTH_PASSWORD   the password
  *   AUTH_SECRET     a long random string used to sign the session cookie
@@ -20,14 +20,12 @@ const MAX_AGE_S = 60 * 60 * 24 * 30; // stay logged in for 30 days
 
 interface Env { user: string; pass: string; secret: string }
 
-/* Built-in login. Vercel env vars (AUTH_USERNAME / AUTH_PASSWORD / AUTH_SECRET) override these if set. */
-const DEFAULT_USER = "admin";
-const DEFAULT_PASS = "devesh239";
-
+/* No built-in login: a password or signing secret in the source would be readable by anyone who sees the repo. */
 const readEnv = (): Env | null => {
-  const user = process.env.AUTH_USERNAME || DEFAULT_USER;
-  const pass = process.env.AUTH_PASSWORD || DEFAULT_PASS;
-  const secret = process.env.AUTH_SECRET || `pataal-session|${user}|${pass}`;
+  const user = process.env.AUTH_USERNAME;
+  const pass = process.env.AUTH_PASSWORD;
+  const secret = process.env.AUTH_SECRET;
+  if (!user || !pass || !secret || secret.length < 32) return null;
   return { user, pass, secret };
 };
 
