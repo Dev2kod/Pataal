@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import { clamp } from "../lib/calc";
 
-type IconName = "sun" | "pen" | "heart" | "coin" | "book" | "more" | "flag" | "quiz" | "review" | "gear" | "check" | "down" | "plus" | "trash" | "ext" | "back" | "dot" | "half" | "list" | "alert" | "walk" | "dumbbell" | "moon" | "arrow" | "plate" | "pen2";
+type IconName = "sun" | "pen" | "heart" | "coin" | "book" | "more" | "flag" | "quiz" | "review" | "gear" | "check" | "down" | "plus" | "trash" | "ext" | "back" | "dot" | "half" | "list" | "alert" | "walk" | "dumbbell" | "moon" | "arrow" | "plate" | "pen2" | "drop" | "bed" | "flame";
 const P: Record<IconName, ReactNode> = {
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
   pen: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>,
@@ -30,6 +30,9 @@ const P: Record<IconName, ReactNode> = {
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   plate: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /></>,
+  drop: <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" />,
+  bed: <><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="1.6" /></>,
+  flame: <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 0 2 1 3 2 3 0-3-1-5.5.5-8Z" />,
   pen2: <><path d="M4 20h4L19 9l-4-4L4 16Z" /><path d="M13.5 6.5l4 4" /></>,
 };
 export const Icon = ({ name, size = 20 }: { name: IconName; size?: number }) => (

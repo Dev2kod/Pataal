@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Bar, Check, Icon, Ring, Tick } from "../components/ui";
 import { alerts, type Alert } from "../lib/alerts";
 import {
-  clamp, efBalance, expectedEf, latest, overallLearnPct, pace, planWeek, rs, rulesDone, rulesPct, scheduleFor, targetWeight, weekStats,
+  clamp, efBalance, expectedEf, latest, logStreak, overallLearnPct, pace, planWeek, rs, rulesDone, rulesPct, scheduleFor, targetWeight, weekStats,
 } from "../lib/calc";
 import { DAY_SHORT, daysBetween, fmt, monthOf, today, weekDates } from "../lib/dates";
 import { FAST_RULES, MILESTONES, RULES } from "../seed";
@@ -19,6 +19,7 @@ export default function Today() {
   const sch = scheduleFor(d, now); const fast = sch.dayType === "fast";
   const started = now >= s.startDate;
   const list = alerts(d, now).filter((a) => a.id !== "prestart"); // the Get ready block covers that one
+  const streak = logStreak(d, now);
 
   return (
     <div className="page">
@@ -29,6 +30,7 @@ export default function Today() {
           <div className="row" style={{ marginTop: 12 }}>
             <span className={`chip ${fast ? "chip-fast" : "chip-teal"}`}><Icon name={fast ? "moon" : "plate"} size={14} />{fast ? "Fast day" : "Eat normally"}</span>
             <span className="chip">{sch.activity}</span>
+            {started && streak >= 2 && <span className="chip chip-warm"><Icon name="flame" size={14} />{streak} days in a row</span>}
           </div>
         </div>
       </header>
@@ -126,9 +128,57 @@ function TodayLog({ d, now }: { d: Data; now: ISODate }) {
         <div className="ticks">
           {RULES.map((r) => <Tick key={r.id} on={!!log?.rules?.[r.id]} onChange={(v) => set((l) => { l.rules[r.id] = v; })}>{r.text}</Tick>)}
         </div>
-        <Link to="/log" className="more-link">Add water, sleep, study and a note<Icon name="arrow" size={18} /></Link>
+        <div className="divider" />
+        <QuickNumbers d={d} now={now} />
+        <Link to="/log" className="more-link">Add a note, breakfast and more<Icon name="arrow" size={18} /></Link>
       </div>
     </Block>
+  );
+}
+
+/** Water, sleep and study by tapping, so the whole day can be logged from this screen without typing. */
+const SLEEP = [6, 6.5, 7, 7.5, 8, 8.5];
+const GLASS = 0.25;
+const litres = (n: number) => `${+n.toFixed(2)} L`;
+
+function QuickNumbers({ d, now }: { d: Data; now: ISODate }) {
+  const update = useUpdate(); const log = d.logs[now];
+  const set = (fn: (l: ReturnType<typeof ensureLog>) => void) => update((x) => fn(ensureLog(x, now)));
+  const water = log?.waterL ?? 0;
+  const addMin = (key: "studyOwn" | "studyNew", n: number) => set((l) => { l[key] = Math.max(0, (l[key] ?? 0) + n) || undefined; });
+  const study = (key: "studyOwn" | "studyNew", label: string) => (
+    <div className="quick-row">
+      <span className="quick-label">{label}<b className="num">{log?.[key] ?? 0} min</b></span>
+      <span className="stepper">
+        <button type="button" className="btn btn-sm" disabled={!log?.[key]} onClick={() => addMin(key, -15)} aria-label={`${label}: 15 minutes less`}>−15</button>
+        <button type="button" className="btn btn-sm" onClick={() => addMin(key, 15)} aria-label={`${label}: add 15 minutes`}>+15</button>
+        <button type="button" className="btn btn-sm" onClick={() => addMin(key, 30)} aria-label={`${label}: add 30 minutes`}>+30</button>
+      </span>
+    </div>
+  );
+  return (
+    <div className="quick">
+      <div className="quick-row">
+        <span className="quick-label"><Icon name="drop" size={18} />Water<b className="num">{litres(water)}</b><small>of 2.5–3 L</small></span>
+        <span className="stepper">
+          <button type="button" className="btn btn-sm" disabled={water <= 0} onClick={() => set((l) => { l.waterL = Math.max(0, +(water - GLASS).toFixed(2)); })} aria-label="One glass less">−</button>
+          <button type="button" className="btn btn-sm btn-primary" onClick={() => set((l) => { l.waterL = Math.min(6, +(water + GLASS).toFixed(2)); })} aria-label="Add a glass (250 ml)"><Icon name="plus" size={16} />Glass</button>
+        </span>
+      </div>
+      <Bar value={water / 2.5} label="Water towards 2.5 L" />
+      <div className="quick-row">
+        <span className="quick-label"><Icon name="bed" size={18} />Sleep last night</span>
+        <div className="seg" role="group" aria-label="Hours of sleep last night">
+          {SLEEP.map((h) => <button key={h} type="button" aria-pressed={log?.sleepH === h} onClick={() => set((l) => { l.sleepH = l.sleepH === h ? undefined : h; })}>{h}</button>)}
+        </div>
+      </div>
+      <div className="stack" style={{ gap: 8 }}>
+        <span className="quick-label"><Icon name="book" size={18} />Study today</span>
+        {study("studyOwn", "Present project")}
+        {study("studyNew", "New skill")}
+        <Tick on={!!log?.dsaDone} onChange={(v) => set((l) => { l.dsaDone = v; })}>DSA done (30 min)</Tick>
+      </div>
+    </div>
   );
 }
 
@@ -192,9 +242,9 @@ function Goals({ d, now }: { d: Data; now: ISODate }) {
       <div className="grid-3">
         <GoalCard to="/health" tone="health" icon="heart" title="Weight" barTone="warm"
           chip={w ? p ?? "" : "No weigh-in yet"} chipTone={p === "Behind" ? "chip-warm" : w ? "chip-teal" : ""}
-          value={<>{cur.toFixed(1)}<small>kg</small></>} bar={(s.startWeightKg - cur) / (s.startWeightKg - goal)}
+          value={w ? <>{cur.toFixed(1)}<small>kg</small></> : "—"} bar={w ? (s.startWeightKg - cur) / (s.startWeightKg - goal) : 0}
           text={w ? `The plan says ${targetWeight(s, now).toFixed(1)} kg today. First goal: ${s.firstGoalKg[0]}–${goal} kg.`
-            : `Starting weight is set to ${s.startWeightKg} kg; change it in Settings on day 1. First goal: ${s.firstGoalKg[0]}–${goal} kg.`} />
+            : `Weigh in on day 1 to start the line. First goal: ${s.firstGoalKg[0]}–${goal} kg.`} />
         <GoalCard to="/money" tone="money" icon="coin" title="Savings" barTone="ink"
           chip={ef >= planEf ? "On plan" : `${rs(planEf - ef)} to add`} chipTone={ef >= planEf ? "chip-teal" : "chip-warm"}
           value={rs(ef)} bar={ef / s.efMilestone.amount}

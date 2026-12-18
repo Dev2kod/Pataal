@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed version for Android, which crops icons to its own shape. Everything sits inside the safe circle. -->
+  <g>
+    <rect width="512" height="512" fill="#141413"/>
+    <circle cx="256" cy="134" r="52" fill="#F2EFE8"/>
+    <path d="M0 240 H512 V512 H0 Z M100 240 H412 V284 H372 V328 H332 V372 H292 V416 H220 V372 H180 V328 H140 V284 H100 Z" fill="#E7A057" fill-rule="evenodd"/>
+    <path d="M180 360 H332 V372 H292 V416 H220 V372 H180 Z" fill="#58C2B6"/>
+  </g>
+</svg>

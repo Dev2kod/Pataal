@@ -70,14 +70,14 @@ export default function App() {
   return (
     <>
       <nav className="rail" aria-label="Main">
-        <Link to="/" className="mark" aria-label={`${APP_NAME}, today`}>पा</Link>
+        <Link to="/" className="mark" aria-label={`${APP_NAME}, today`}><img src="/icon.svg" alt="" width={44} height={44} /></Link>
         {MAIN.map((n) => <NavLink key={n.to} to={n.to} end={n.to === "/" || n.to === "/health"}><Icon name={n.icon} />{n.label}</NavLink>)}
         <span className="sep" aria-hidden="true" />
         {MORE.map((n) => <NavLink key={n.to} to={n.to}><Icon name={n.icon} />{n.label}</NavLink>)}
       </nav>
       <div className="shell">
         <div className="topbar">
-          <Link to="/" className="brand"><b>{APP_NAME}</b><span>पाताल</span></Link>
+          <Link to="/" className="brand"><img src="/icon.svg" alt="" width={30} height={30} /><b>{APP_NAME}</b><span>पाताल</span></Link>
         </div>
         {/* keyed by the date: at midnight every page re-reads today, including date fields that default to it */}
         <main key={day}>

@@ -162,7 +162,8 @@ textarea.input { min-height: 88px; resize: vertical; line-height: 1.5; }
 [aria-pressed="true"] > * > .chk path, [aria-pressed="true"] > .chk path { stroke-dashoffset: 0; }
 
 /* Today's big action tiles: walk, workout, fast. */
-.actions { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+/* one tile per row on phones (the hints wrapped badly two-up), two side by side when there is room */
+.actions { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .action {
   position: relative; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px;
   border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
@@ -220,7 +221,7 @@ td.r, th.r { text-align: right; }
 @media (min-width: 960px) { .shell { padding: 36px 32px 64px 136px; } }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 16px; }
 @media (min-width: 960px) { .topbar { display: none; } }
-.brand { display: flex; align-items: baseline; gap: 8px; text-decoration: none; color: var(--ink); }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); }
 .brand b { font: 700 21px var(--font-display); letter-spacing: -0.03em; }
 .brand span { font: 400 18px var(--font-hindi); color: var(--warm); }
 
@@ -230,7 +231,8 @@ td.r, th.r { text-align: right; }
   background: var(--surface); border-right: 1px solid var(--line);
 }
 @media (min-width: 960px) { .rail { display: flex; } }
-.rail .mark { font: 400 28px var(--font-hindi); color: var(--warm); text-decoration: none; margin-bottom: 14px; }
+.rail .mark { display: block; line-height: 0; margin-bottom: 14px; border-radius: 12px; }
+.rail .mark img, .brand img { display: block; border-radius: 28%; }
 .rail .sep { width: 40px; height: 1px; background: var(--line); margin: 10px 0; }
 .rail a, .tabbar a, .tabbar button {
   position: relative; display: grid; justify-items: center; gap: 3px; width: 80px; padding: 9px 0; border-radius: 12px;
@@ -361,3 +363,26 @@ a.day:hover { border-color: var(--line); transform: translateY(-2px); }
 @keyframes toast { 0% { opacity: 0; transform: translateY(8px) scale(.96); } 15%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(4px); } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Water, sleep and study on Today */
+.quick { display: grid; gap: 14px; }
+.quick-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 12px; flex-wrap: wrap; }
+.quick-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.quick-label svg { color: var(--accent); }
+.quick-label b { font-weight: 700; margin-left: 2px; }
+.quick-label small { font-weight: 400; color: var(--ink-3); font-size: 13px; }
+.stepper { display: inline-flex; gap: 6px; }
+.stepper .btn { min-width: 44px; min-height: 40px; }
+.quick .seg button { padding: 0 11px; }
+
+/* An empty field's example text must not look like something already entered */
+.input::placeholder { color: var(--ink-3); opacity: .55; }
+
+/* Swap a wide table for a list on phones */
+.only-narrow { display: none; }
+@media (max-width: 639px) { .only-wide { display: none; } .only-narrow { display: grid; } }
+.budget-list { gap: 0; }
+.budget-item { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.budget-item.saving { background: var(--accent-tint); margin: 0 -12px; padding: 10px 12px; border-radius: 10px; border-bottom: 0; }
+.budget-item small { display: block; color: var(--ink-3); font-size: 13px; }
+.budget-item .chip { justify-self: start; grid-column: 1 / -1; }

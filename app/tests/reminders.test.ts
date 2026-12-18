@@ -49,3 +49,18 @@ describe("migrate", () => {
     expect(m.logs["2027-01-05"].rules.water).toBe(true); expect(m.settings.startWeightKg).toBe(80);
   });
 });
+
+describe("logging streak", () => {
+  it("counts days in a row with anything ticked, and does not break while today is still empty", async () => {
+    const { logStreak } = await import("../src/lib/calc");
+    const data = d();
+    data.logs["2027-01-03"] = { date: "2027-01-03", rules: { water: true } };
+    data.logs["2027-01-04"] = { date: "2027-01-04", rules: {}, walkDone: true };
+    data.logs["2027-01-05"] = { date: "2027-01-05", rules: {}, fastCompleted: true };
+    expect(logStreak(data, "2027-01-05")).toBe(3);
+    expect(logStreak(data, "2027-01-06")).toBe(3); // today not logged yet
+    expect(logStreak(data, "2027-01-07")).toBe(0); // a whole day missed
+    data.logs["2027-01-02"] = { date: "2027-01-02", rules: {} }; // opened but nothing ticked
+    expect(logStreak(data, "2027-01-05")).toBe(3);
+  });
+});

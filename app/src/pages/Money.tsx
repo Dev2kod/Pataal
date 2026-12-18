@@ -35,7 +35,7 @@ export default function Money() {
         <div className="row"><span className="chip">{plan.label} plan · {rs(plan.income)}</span>
           <label className="row sub" style={{ gap: 8 }}>Income received <span style={{ width: 130 }}><Num value={act?.income} placeholder={String(plan.income)} onChange={(v) => update((x) => { (x.monthActuals[month] ??= { lines: {} }).income = v; })} ariaLabel="Income received" /></span></label>
         </div>
-        <div className="scroll"><table style={{ minWidth: 480 }}><thead><tr><th>Item</th><th className="r">Planned</th><th className="r" style={{ width: 130 }}>Actual</th><th className="r">Difference</th></tr></thead><tbody>
+        <div className="scroll only-wide"><table style={{ minWidth: 480 }}><thead><tr><th>Item</th><th className="r">Planned</th><th className="r" style={{ width: 130 }}>Actual</th><th className="r">Difference</th></tr></thead><tbody>
           {CATEGORIES.map((c) => { const pl = plan.lines[c.id] ?? 0; const a = act?.lines[c.id]; const diff = a === undefined ? null : a - pl;
             const over = diff !== null && (c.kind === "saving" ? diff < 0 : diff > 0);
             return <tr key={c.id} style={{ background: c.kind === "saving" ? "var(--accent-tint)" : undefined }}>
@@ -44,6 +44,17 @@ export default function Money() {
               <td className="r" style={{ color: over ? "var(--danger-ink)" : undefined, fontWeight: over ? 700 : 400 }}>{diff === null ? "" : `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${rs(Math.abs(diff)).replace("Rs ", "Rs ")}`}{over && " ⚠"}</td></tr>; })}
           <tr><td><b>Total</b></td><td className="r"><b>{rs(planTotal(plan))}</b></td><td className="r"><b>{act ? rs(actualTotal(act)) : "—"}</b></td><td /></tr>
         </tbody></table></div>
+        {/* phones: one line per item, no sideways scrolling */}
+        <div className="budget-list only-narrow">
+          {CATEGORIES.map((c) => { const pl = plan.lines[c.id] ?? 0; const a = act?.lines[c.id]; const diff = a === undefined ? null : a - pl;
+            const over = diff !== null && (c.kind === "saving" ? diff < 0 : diff > 0);
+            return <label key={c.id} className={`budget-item${c.kind === "saving" ? " saving" : ""}`}>
+              <span>{c.label}<small>Planned {rs(pl)}</small></span>
+              <Num value={a} onChange={(v) => setLine(c.id, v)} step={100} placeholder="Actual" ariaLabel={`${c.label} actual`} />
+              {diff !== null && diff !== 0 && <span className={`chip ${over ? "chip-danger" : "chip-teal"}`}>{diff > 0 ? "+" : "−"}{rs(Math.abs(diff))} {c.kind === "saving" ? (over ? "less saved" : "more saved") : (over ? "over" : "under")}</span>}
+            </label>; })}
+          <div className="budget-item" style={{ borderBottom: 0 }}><b>Total</b><b className="num" style={{ textAlign: "right" }}>{act ? rs(actualTotal(act)) : "—"}<small>of {rs(planTotal(plan))}</small></b></div>
+        </div>
         <div className="grid-2">
           <div><div className="between"><span className="label">Saved (SIP + fund)</span><b className="num">{rs(actualSavings(act))} / {rs(plannedSavings(plan))}</b></div><Bar value={actualSavings(act) / plannedSavings(plan)} tone="ink" /></div>
           <div><div className="between"><span className="label">Savings rate</span><b className="num">{Math.round(savingsRate(actualSavings(act), income) * 100)}% <span className="sub">(plan {Math.round(savingsRate(plannedSavings(plan), plan.income) * 100)}%)</span></b></div><Bar value={savingsRate(actualSavings(act), income) / 0.4} /></div>
@@ -88,7 +99,7 @@ function Fund() {
       <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!amount) return; update((x) => { x.fundEntries.push({ id: uid(), date, amount: out ? -Math.abs(amount) : Math.abs(amount), note: note.trim() || undefined }); }); setAmount(undefined); setNote(""); }}>
         <div className="row" style={{ alignItems: "flex-end" }}>
           <div className="seg" role="group" aria-label="Direction"><button type="button" aria-pressed={!out} onClick={() => setOut(false)}>Deposit</button><button type="button" aria-pressed={out} onClick={() => setOut(true)}>Withdraw</button></div>
-          <label className="field" style={{ width: 130 }}><span>Amount</span><Num value={amount} onChange={setAmount} step={500} placeholder={d.fundEntries.length ? "10500" : "2500"} /></label>
+          <label className="field" style={{ width: 130 }}><span>Amount</span><Num value={amount} onChange={setAmount} step={500} placeholder={d.fundEntries.length ? "e.g. 10500" : "e.g. 2500"} /></label>
           <label className="field"><span>Date</span><input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value || now)} /></label>
         </div>
         <div className="row"><input className="input" style={{ flex: "1 1 200px" }} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" aria-label="Note" /><button className="btn btn-primary" type="submit"><Icon name="plus" size={18} />Add</button></div>

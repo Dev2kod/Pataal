@@ -33,7 +33,7 @@ export default function Log() {
         <div className="between"><h2>Move and eat</h2><span className={`chip ${fast ? "chip-fast" : "chip-teal"}`}>{fast ? "Fast day" : "Eat normally"}</span></div>
         <div className="row" style={{ alignItems: "flex-end" }}>
           <div style={{ flex: "1 1 220px" }}><Tick on={!!log.walkDone} onChange={(v) => set((l) => { l.walkDone = v; if (v) l.walkMinutes ??= 30; })}>Walk</Tick></div>
-          <label className="field" style={{ width: 130 }}><span>Minutes</span><Num value={log.walkMinutes} onChange={(v) => set((l) => { l.walkMinutes = v; })} step={5} placeholder="30" /></label>
+          <label className="field" style={{ width: 130 }}><span>Minutes</span><Num value={log.walkMinutes} onChange={(v) => set((l) => { l.walkMinutes = v; })} step={5} placeholder="e.g. 30" /></label>
         </div>
         {sch.strength && (
           <div className="row" style={{ alignItems: "flex-end" }}>
@@ -68,9 +68,9 @@ export default function Log() {
         <h2>Water and sleep</h2>
         <div className="grid-2">
           <div className="field"><span>Water: {log.waterL ?? 0} L (target 2.5-3)</span>
-            <input type="range" min={0} max={5} step={0.5} value={log.waterL ?? 0} onChange={(e) => set((l) => { l.waterL = Number(e.target.value); })} aria-label="Water in litres" style={{ width: "100%", height: 44, accentColor: "var(--accent)" }} />
+            <input type="range" min={0} max={5} step={0.25} value={log.waterL ?? 0} onChange={(e) => set((l) => { l.waterL = Number(e.target.value); })} aria-label="Water in litres" style={{ width: "100%", height: 44, accentColor: "var(--accent)" }} />
           </div>
-          <label className="field"><span>Sleep in hours (target 7-8)</span><Num value={log.sleepH} onChange={(v) => set((l) => { l.sleepH = v; })} step={0.5} max={14} placeholder="7.5" /></label>
+          <label className="field"><span>Sleep in hours (target 7-8)</span><Num value={log.sleepH} onChange={(v) => set((l) => { l.sleepH = v; })} step={0.5} max={14} placeholder="e.g. 7.5" /></label>
         </div>
       </section>
 

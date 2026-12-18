@@ -78,7 +78,7 @@ function loginPage(next: string, error: boolean, status = 200): Response {
   const html = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#121211">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#121211"><link rel="icon" type="image/svg+xml" href="/icon.svg">
 <title>Pataal · Log in</title>
 <style>
   :root { color-scheme: dark; }
@@ -88,6 +88,7 @@ function loginPage(next: string, error: boolean, status = 200): Response {
     font: 16px/1.55 Inter, system-ui, sans-serif; }
   form { width: min(380px, 100%); background: #1D1C1A; border: 1px solid #36332E; border-radius: 14px;
     padding: 28px; display: grid; gap: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .logo { width: 64px; height: 64px; }
   h1 { margin: 0; font: 700 34px/1.05 "Space Grotesk", system-ui, sans-serif; letter-spacing: -0.02em; }
   h1 span { display: block; font-size: 15px; font-weight: 500; color: #A9A498; letter-spacing: 0; margin-top: 6px; }
   label { display: grid; gap: 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: #CFCABE; }
@@ -100,6 +101,7 @@ function loginPage(next: string, error: boolean, status = 200): Response {
 </style></head>
 <body>
 <form method="post" action="/login">
+  <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#r)"><rect width="512" height="512" fill="#141413"/><circle cx="256" cy="134" r="52" fill="#F2EFE8"/><path d="M0 240H512V512H0ZM100 240H412V284H372V328H332V372H292V416H220V372H180V328H140V284H100Z" fill="#E7A057" fill-rule="evenodd"/><path d="M180 360H332V372H292V416H220V372H180Z" fill="#58C2B6"/></g></svg>
   <h1>Pataal<span>पाताल · 2027, from aakash to pataal</span></h1>
   ${error ? '<p class="err" role="alert">Wrong username or password.</p>' : ""}
   <input type="hidden" name="next" value="${esc(next)}">
@@ -136,6 +138,9 @@ export default async function middleware(req: Request): Promise<Response | undef
     if (await validSession(env, getCookie(req, COOKIE))) return redirect(safeNext(url.searchParams.get("next")));
     return loginPage(safeNext(url.searchParams.get("next")), false);
   }
+
+  // the app icons hold nothing private; serving them lets the login page show its tab icon
+  if (/^\/icon(-[a-z0-9]+)?\.(svg|png)$/.test(url.pathname)) return undefined;
 
   if (await validSession(env, getCookie(req, COOKIE))) return undefined; // logged in: serve the site as usual
 

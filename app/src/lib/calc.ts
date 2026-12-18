@@ -63,6 +63,15 @@ export const walkStreak = (d: Data, from: ISODate): number => {
   return n;
 };
 
+/** A day counts as logged when anything was ticked: a rule, the walk, the workout or the fast. */
+export const dayLogged = (log?: DailyLog) => !!log && (rulesDone(log) > 0 || !!log.walkDone || !!log.workoutDone || !!log.fastCompleted);
+/** Days in a row with something logged, ending today (or yesterday, while today is still empty). */
+export const logStreak = (d: Data, today: ISODate): number => {
+  let n = 0; let day = dayLogged(d.logs[today]) ? today : addDays(today, -1);
+  while (dayLogged(d.logs[day])) { n++; day = addDays(day, -1); }
+  return n;
+};
+
 export const activePlan = (s: Settings, date: ISODate): BudgetPlan => (date >= s.salarySwitchDate ? PLANS[1] : PLANS[0]);
 export const planTotal = (p: BudgetPlan) => Object.values(p.lines).reduce((a, b) => a + b, 0);
 export const plannedSavings = (p: BudgetPlan) => p.lines.sip + p.lines.emergency;

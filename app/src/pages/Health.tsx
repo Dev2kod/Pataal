@@ -46,7 +46,7 @@ export default function Health() {
             <button type="button" aria-pressed={kind === "weight"} onClick={() => setKind("weight")}>Weight</button>
             <button type="button" aria-pressed={kind === "waist"} onClick={() => setKind("waist")}>Waist</button>
           </div>
-          <label className="field" style={{ width: 150 }}><span>{kind === "weight" ? "Kilograms" : "Centimetres"}</span><Num value={value} onChange={setValue} step={0.1} placeholder={kind === "weight" ? "77.4" : "94"} /></label>
+          <label className="field" style={{ width: 150 }}><span>{kind === "weight" ? "Kilograms" : "Centimetres"}</span><Num value={value} onChange={setValue} step={0.1} placeholder={kind === "weight" ? "e.g. 77.4" : "e.g. 94"} /></label>
           <label className="field"><span>Date</span><input className="input" type="date" value={date} max={now} onChange={(e) => setDate(e.target.value || now)} /></label>
           <button className="btn btn-primary" type="submit"><Icon name="plus" size={18} />Save</button>
         </form>

@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#141413"/>
-  <rect width="512" height="150" fill="#F6F3EC"/>
-  <rect y="150" width="512" height="120" fill="#B8661B"/>
-  <rect y="270" width="512" height="110" fill="#0E6B63"/>
-  <path d="M256 70 L256 400 M196 340 L256 410 L316 340" fill="none" stroke="#141413" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M256 290 L256 400 M196 340 L256 410 L316 340" fill="none" stroke="#F6F3EC" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Pataal: a stepwell (baori) cut into sandstone. Sun in the sky, steps down level by level, water at the bottom. -->
+  <defs><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="512" height="512" fill="#141413"/>
+    <circle cx="256" cy="134" r="52" fill="#F2EFE8"/>
+    <path d="M0 240 H512 V512 H0 Z M100 240 H412 V284 H372 V328 H332 V372 H292 V416 H220 V372 H180 V328 H140 V284 H100 Z" fill="#E7A057" fill-rule="evenodd"/>
+    <path d="M180 360 H332 V372 H292 V416 H220 V372 H180 Z" fill="#58C2B6"/>
+  </g>
 </svg>
