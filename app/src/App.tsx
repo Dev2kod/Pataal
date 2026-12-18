@@ -4,6 +4,7 @@ import { Icon, SavedChip } from "./components/ui";
 import { APP_NAME } from "./seed";
 import { useData, useStore } from "./store";
 import { useToday } from "./lib/useToday";
+import { startSync } from "./lib/syncClient";
 import Today from "./pages/Dashboard";
 import Log from "./pages/Log";
 import Health from "./pages/Health";
@@ -54,6 +55,7 @@ export default function App() {
     const t = setTimeout(() => setHydrated(true), 2500); // never block the app on storage
     return () => { off(); clearTimeout(t); };
   }, []);
+  useEffect(() => (hydrated ? startSync() : undefined), [hydrated]);
   const data = useData();
   const { pathname } = useLocation();
   const [more, setMore] = useState(false);

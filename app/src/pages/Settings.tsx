@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Confirm, Num, Page, Section } from "../components/ui";
+import { Confirm, Num, Page, Section, SyncNote } from "../components/ui";
 import { DAY_NAMES, today } from "../lib/dates";
 import { useData, useStore, useUpdate } from "../store";
 import type { Data, Settings as S } from "../types";
@@ -55,12 +55,13 @@ export default function Settings() {
           {(["system", "light", "dark"] as const).map((t) => <button key={t} type="button" aria-pressed={s.theme === t} onClick={() => set((x) => { x.theme = t; })}>{t === "system" ? "Match my device" : t === "light" ? "Light" : "Dark"}</button>)}
         </div>
       </Section>
-      <Section title="Your data" hint="Everything lives only in this browser. Export a backup now and then, and import it on another device.">
+      <Section title="Your data" hint="Saved in this browser and, when sync is on, shared with your other devices. A backup file is still worth keeping now and then.">
+        <SyncNote />
         <div className="row">
           <button type="button" className="btn btn-primary" onClick={exportJson}>Export backup</button>
           <button type="button" className="btn" onClick={() => file.current?.click()}>Import backup</button>
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importJson(f); e.target.value = ""; }} />
-          <Confirm label="Reset everything" confirmLabel="Erase all my data" className="btn btn-danger" onConfirm={() => { reset(); setMsg("Reset to the starting plan."); }} />
+          <Confirm label="Reset everything" confirmLabel="Erase all my data, on every device" className="btn btn-danger" onConfirm={() => { reset(); setMsg("Reset to the starting plan."); }} />
         </div>
         {msg && <p role="status" className="chip chip-teal" style={{ justifySelf: "start" }}>{msg}</p>}
       </Section>

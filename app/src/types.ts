@@ -99,4 +99,6 @@ export interface Data {
   topics: Record<string, TopicState>;
   quizAttempts: QuizAttempt[];
   reviews: Review[];
+  /** When each part last changed, for syncing between devices (see lib/sync.ts). */
+  sync?: { stamps: Record<string, number> };
 }

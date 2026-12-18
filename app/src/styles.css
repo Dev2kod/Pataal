@@ -350,6 +350,7 @@ a.day:hover { border-color: var(--line); transform: translateY(-2px); }
 .saved { position: fixed; right: 16px; bottom: 88px; z-index: 35; pointer-events: none; }
 @media (min-width: 960px) { .saved { bottom: 24px; } }
 .saved .chip { box-shadow: var(--shadow-lift); animation: toast 1.4s var(--ease) both; }
+.saved .chip.sticky { animation: none; pointer-events: auto; }
 
 .recharts-text { fill: var(--ink-3); font-size: 12px; }
 .recharts-cartesian-grid line { stroke: var(--line); }

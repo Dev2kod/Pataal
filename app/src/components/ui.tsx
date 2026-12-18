@@ -107,13 +107,25 @@ export function Num({ value, onChange, step = 1, min = 0, max, placeholder, id, 
     value={value ?? ""} onChange={(e) => onChange(e.target.value === "" ? undefined : Number(e.target.value))} />;
 }
 
-/** Small chip that flashes whenever the store saves. */
+/** Small chip that flashes whenever the store saves, and stays up while changes cannot reach other devices. */
 export function SavedChip() {
   const savedAt = useStore((s) => s.savedAt);
+  const sync = useStore((s) => s.syncStatus); const dirty = useStore((s) => s.dirty);
   const [show, setShow] = useState(false);
   useEffect(() => { if (!savedAt) return; setShow(true); const t = setTimeout(() => setShow(false), 1400); return () => clearTimeout(t); }, [savedAt]);
+  if (sync === "logged_out") return <div className="saved" role="status"><a href="/login" className="chip chip-warm sticky">Logged out · log in to sync</a></div>;
+  if (sync === "offline" && dirty) return <div className="saved" role="status"><span className="chip sticky">Saved here · will sync when online</span></div>;
   return <div className="saved" role="status" aria-live="polite">{show && <span key={savedAt} className="chip chip-teal"><Icon name="check" size={14} />Saved</span>}</div>;
 }
+
+const SYNC_TEXT: Record<string, string> = {
+  off: "Not syncing: this browser only. Add Upstash Redis to the Vercel project to share data between devices.",
+  syncing: "Syncing…",
+  synced: "Synced. Your phone and laptop share the same data.",
+  offline: "Offline. Changes are saved here and sync when you are back online.",
+  logged_out: "Your login has expired. Log in again to sync.",
+};
+export const SyncNote = () => { const s = useStore((x) => x.syncStatus); return <p className="sub" role="status">{SYNC_TEXT[s]}</p>; };
 
 export function Confirm({ label, confirmLabel = "Yes, do it", onConfirm, className = "btn btn-sm" }: { label: ReactNode; confirmLabel?: string; onConfirm: () => void; className?: string }) {
   const [armed, setArmed] = useState(false);

@@ -43,6 +43,17 @@ The login is not in the code. Set all three of these in Vercel → Project → S
 
 Changing any of them logs every device out. The login only runs on Vercel: `npm run dev` has no login (use `npx vercel dev` from the repo root to try it locally). It needs the Vercel project's Root Directory to be the repo root, which is what the root `vercel.json` assumes.
 
+## Sync between phone and laptop
+Data is saved in the browser first, so the app works offline. With sync on, every device also shares one copy stored on Vercel (`api/data.ts` at the repo root), behind the same login.
+
+To turn it on: Vercel → Project → **Storage** → add **Upstash Redis** (free tier) to this project, then redeploy. That sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. Settings → Your data shows whether sync is on.
+
+- Each change is recorded with the time it was made, per day's log, per measurement, per topic and so on (`src/lib/sync.ts`). When two devices both changed things, the copies are merged piece by piece and the later change wins, so logging different days on two devices never loses either. Deletions sync too.
+- Changes go up 2 seconds after you make them and come down when you open the app (`src/lib/syncClient.ts`). Offline changes wait and go up later.
+- The first device to sync uploads what it has; the next one merges with it rather than replacing it.
+- **Reset everything** in Settings now erases the data on every device.
+- Without Upstash (or with `npm run dev`) the app works exactly as before, from this browser only.
+
 ## Where things live
 - `src/seed.ts` — the whole plan: schedule, rules, workout, budget, milestones, 16-week blocks, topics, quiz
 - `src/lib/calc.ts` — every formula (pace, monthly loss, savings rate, exit-month cover, offer vs bond, learning %)

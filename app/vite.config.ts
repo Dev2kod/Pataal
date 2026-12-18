@@ -23,8 +23,8 @@ export default defineConfig({
           { src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
         ],
       },
-      // /login and /logout are answered by the login gate (middleware.ts at the repo root), never by the cached app
-      workbox: { navigateFallback: "/index.html", navigateFallbackDenylist: [/^\/login/, /^\/logout/], globPatterns: ["**/*.{js,css,html,svg,woff2}"] },
+      // /login, /logout (middleware.ts) and /api (sync) are answered by the server, never by the cached app
+      workbox: { navigateFallback: "/index.html", navigateFallbackDenylist: [/^\/login/, /^\/logout/, /^\/api\//], globPatterns: ["**/*.{js,css,html,svg,woff2}"] },
     }),
   ],
   build: { chunkSizeWarningLimit: 1200 },
